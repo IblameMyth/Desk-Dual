@@ -33,18 +33,6 @@
     wipe.onclick = function () { snd('hover'); write(); };
     board.append(chalk, wipe); head.appendChild(board); write();
     var font = make('link'); font.rel = 'stylesheet'; font.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600&display=swap'; d.head.appendChild(font);
-    acc.appendChild(make('h2', '', 'Game rules'));
-    d.querySelectorAll('.game-card').forEach(function (card) {
-      var url = card.getAttribute('href');
-      item(card.querySelector('.game-icon').textContent + '  ' + card.querySelector('h2').textContent, function (body) {
-        var link = make('a', '', 'Play this game'); link.href = url;
-        body.textContent = card.querySelector('p').textContent;
-        fetch(url).then(function (r) { return r.text(); }).then(function (h) {
-          var r = rules(new DOMParser().parseFromString(h, 'text/html')); if (r) body.replaceChildren(r); body.appendChild(link);
-        }).catch(function () { body.appendChild(make('br')); body.appendChild(link); });
-      });
-    });
-    d.querySelector('.home-footer').before(acc);
     d.querySelectorAll('.game-card').forEach(function (c) {
       c.addEventListener('pointermove', function (e) {
         if (e.pointerType !== 'mouse' || !d.documentElement.classList.contains('fx-ready')) return;
