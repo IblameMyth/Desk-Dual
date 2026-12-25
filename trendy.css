@@ -19,3 +19,21 @@
 @keyframes td-run{to{translate:-50% 0}}
 @keyframes td-dust{to{opacity:0;translate:0 18px;scale:.2}}
 html:not(.fx-ready) .td-ticker div{animation:none}
+
+/* round 2: dock, shimmer button, typewriter, paper plane, scroll pop */
+.td-pick{display:block;margin:0 auto 18px;padding:13px 26px;border:0;border-radius:40px;cursor:pointer;font:800 16px Nunito,sans-serif;color:#fff;background:linear-gradient(110deg,#24483a 40%,#6fae8c 50%,#24483a 60%) 0/250% 100%;box-shadow:0 6px 0 #132a21;animation:td-shim 3s linear infinite}
+.td-pick:active{translate:0 4px;box-shadow:0 2px 0 #132a21}
+.td-card.td-chosen{outline:6px solid #e4572e;outline-offset:3px}
+.td-card.td-chosen>.td-spot,.td-card.td-chosen>.td-beam{opacity:1}
+.td-type::after{content:"|";animation:td-blink .8s steps(1) infinite}
+.td-dock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:50;display:flex;align-items:flex-end;gap:6px;padding:8px 12px;background:#24483aee;border:5px solid #8a5a2e;border-radius:18px}
+.td-dock button{position:relative;width:40px;height:40px;padding:0;border:0;border-radius:11px;background:#f8efd8;font-size:21px;cursor:pointer;transition:width .12s,height .12s,font-size .12s}
+.td-dock button:hover::after{content:attr(aria-label);position:absolute;bottom:112%;left:50%;translate:-50% 0;white-space:nowrap;padding:4px 9px;border-radius:6px;background:#fff8e4;color:#322;font:800 12px Nunito,sans-serif;box-shadow:0 2px 6px #0005}
+.deskdual-home{padding-bottom:90px}
+@media (max-width:760px){.td-dock{display:none}.deskdual-home{padding-bottom:0}}
+.td-plane{position:fixed;left:-60px;top:18%;font-size:34px;pointer-events:none;z-index:40;animation:td-fly 6s linear forwards}
+.td-card.td-in{animation:fx-pop .5s backwards}
+@keyframes td-shim{to{background-position:-250% 0}}
+@keyframes td-blink{50%{opacity:0}}
+@keyframes td-fly{25%{translate:28vw 50px;rotate:18deg}50%{translate:55vw -30px;rotate:-14deg}100%{translate:115vw 40px;rotate:10deg}}
+html:not(.fx-ready) .td-pick{animation:none}
