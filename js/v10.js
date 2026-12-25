@@ -34,4 +34,3 @@
   });
   grid.before(bar);
 })();
-(function(){var k=document.querySelector('.td-dock'),f=document.querySelector('.home-footer');if(k&&f)f.before(k);})();
