@@ -59,12 +59,18 @@ if (accountButton) {
     if (!cloudEnabled) return; // not configured: keep the SIGN IN link, which explains setup
     onUser((user) => {
       if (user) {
-        accountButton.textContent = `SIGN OUT (${(user.displayName || 'PLAYER').split(' ')[0].toUpperCase()})`;
+        accountButton.textContent = 'SIGN OUT';
+        document.querySelector('.enter-btn')?.setAttribute('href', 'index.html');
+        const hello = document.getElementById('hello');
+        if (hello) hello.textContent = `Hi ${(user.displayName || 'there').split(' ')[0]}! Grab a benchmate and pick a game.`;
         accountButton.removeAttribute('href');
         accountButton.onclick = async (event) => { event.preventDefault(); await signOutUser(); toast('Signed out.'); };
         syncNow().catch(() => {});
       } else {
         accountButton.textContent = 'SIGN IN';
+        document.querySelector('.enter-btn')?.setAttribute('href', 'signin.html?next=index.html');
+        const hello = document.getElementById('hello');
+        if (hello) hello.textContent = 'Hi there! Grab a benchmate and pick a game.';
         accountButton.setAttribute('href', 'signin.html');
         accountButton.onclick = null;
       }

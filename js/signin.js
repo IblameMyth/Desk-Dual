@@ -18,6 +18,9 @@ if (!cloudEnabled) {
   say('Cloud save is not set up yet. Add your Firebase values in js/firebase-config.js.');
   button.addEventListener('click', () => say('Setup needed: see FIREBASE_SETUP.md.'));
 } else {
+  // Already signed in (and not signed out since): go straight in.
+  let first = true;
+  onUser((user) => { if (first) { first = false; if (user) window.location.replace(target); } });
   finishRedirect().then((user) => { if (user) done(user); }).catch((e) => say(friendlyError(e)));
   button.addEventListener('click', async () => {
     button.disabled = true;

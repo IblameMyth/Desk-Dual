@@ -1,0 +1,59 @@
+/* Desk Dual trendy layer. Delete this file + js/trendy.js to revert. */
+.fx-ready .btn,.fx-ready .footer-link,.fx-ready .account-btn{transition:translate .18s,filter .18s}
+@media (hover:hover){.fx-ready .btn:hover,.fx-ready .footer-link:hover,.fx-ready .account-btn:hover{translate:0 -3px;filter:brightness(1.1) drop-shadow(0 5px 3px #0004)}}
+.fx-ready .btn:active{translate:0 2px}
+.td-card{isolation:isolate}
+.fx-ready .td-card{transition:transform .2s ease-out,box-shadow .2s}
+.td-spot,.td-beam{position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s}
+.td-spot{background:radial-gradient(220px circle at var(--x,50%) var(--y,50%),#ffe56b66,transparent 70%);mix-blend-mode:multiply}
+@property --td-a{syntax:"<angle>";initial-value:0deg;inherits:false}
+.td-beam{padding:4px;background:conic-gradient(from var(--td-a),transparent 0 70%,#f1c94d 85%,#e4572e 93%,transparent);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:td-spin 2.4s linear infinite}
+.td-card:hover>.td-spot,.td-card:hover>.td-beam,.td-card:focus-visible>.td-beam{opacity:1}
+.fx-ready .td-card:hover .game-icon{display:inline-block;animation:fx-wiggle .6s}
+.td-ticker{overflow:hidden;margin:14px 0 20px;padding:10px 0;background:#24483a;border:6px solid #8a5a2e;border-radius:10px;color:#f4f4e8;font:800 15px Nunito,sans-serif;white-space:nowrap;transform:rotate(-.6deg)}
+.td-ticker div{display:inline-block;animation:td-run 26s linear infinite}
+.td-ticker:hover div{animation-play-state:paused}
+.td-ticker span{padding:0 22px}
+.td-dust{position:fixed;width:5px;height:5px;border-radius:50%;background:#fffbe8;box-shadow:0 0 3px #0006;pointer-events:none;z-index:999;animation:td-dust .7s forwards}
+@keyframes td-spin{to{--td-a:360deg}}
+@keyframes td-run{to{translate:-50% 0}}
+@keyframes td-dust{to{opacity:0;translate:0 18px;scale:.2}}
+html:not(.fx-ready) .td-ticker div{animation:none}
+
+/* round 2: dock, shimmer button, typewriter, paper plane, scroll pop */
+.td-pick{display:block;margin:0 auto 18px;padding:13px 26px;border:0;border-radius:40px;cursor:pointer;font:800 16px Nunito,sans-serif;color:#fff;background:linear-gradient(110deg,#24483a 40%,#6fae8c 50%,#24483a 60%) 0/250% 100%;box-shadow:0 6px 0 #132a21;animation:td-shim 3s linear infinite}
+.td-pick:active{translate:0 4px;box-shadow:0 2px 0 #132a21}
+.td-card.td-chosen{outline:6px solid #e4572e;outline-offset:3px}
+.td-card.td-chosen>.td-spot,.td-card.td-chosen>.td-beam{opacity:1}
+.td-type::after{content:"|";animation:td-blink .8s steps(1) infinite}
+.td-dock{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom,0px));translate:-50% 0;z-index:50;display:flex;align-items:flex-end;gap:6px;padding:8px 12px;background:#24483aee;border:5px solid #8a5a2e;border-radius:18px}
+.td-dock button{position:relative;width:40px;height:40px;padding:0;border:0;border-radius:11px;background:#f8efd8;font-size:21px;cursor:pointer;transition:width .12s,height .12s,font-size .12s}
+.td-dock button:hover::after{content:attr(aria-label);position:absolute;bottom:112%;left:50%;translate:-50% 0;white-space:nowrap;padding:4px 9px;border-radius:6px;background:#fff8e4;color:#322;font:800 12px Nunito,sans-serif;box-shadow:0 2px 6px #0005}
+.deskdual-home{padding-bottom:90px}
+@media (max-width:760px){.td-dock{display:none}.deskdual-home{padding-bottom:0}}
+.td-plane{position:fixed;left:-60px;top:18%;font-size:34px;pointer-events:none;z-index:40;animation:td-fly 6s linear forwards}
+.td-card.td-in{animation:fx-pop .5s backwards}
+@keyframes td-shim{to{background-position:-250% 0}}
+@keyframes td-blink{50%{opacity:0}}
+@keyframes td-fly{25%{translate:28vw 50px;rotate:18deg}50%{translate:55vw -30px;rotate:-14deg}100%{translate:115vw 40px;rotate:10deg}}
+html:not(.fx-ready) .td-pick{animation:none}
+
+/* round 3: inside the games (overlay only, never changes game elements) */
+.td-glow{position:fixed;z-index:2147482000;pointer-events:none;opacity:0;transition:opacity .2s;background:radial-gradient(110px circle at var(--x,50%) var(--y,50%),#fff6a866,transparent 70%)}
+.td-glow.on{opacity:1}
+.td-glow .td-beam{opacity:1}
+.td-tip{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));translate:-50% 0;width:max-content;max-width:90vw;z-index:2147482000;pointer-events:none;padding:11px 18px;border:5px solid #8a5a2e;border-radius:12px;background:#24483a;color:#f4f4e8;font:800 14px Nunito,sans-serif;text-align:center;animation:td-tip 4.5s both}
+@keyframes td-tip{0%{opacity:0;translate:-50% 30px}10%,85%{opacity:1;translate:-50% 0}100%{opacity:0;translate:-50% 30px}}
+
+/* round 4: about, contact, stats */
+.about-page .td-card{transition:transform .2s ease-out,box-shadow .2s}
+.td-word{display:inline-block;white-space:pre;animation:td-blur .7s backwards}
+@keyframes td-blur{from{opacity:0;filter:blur(12px);translate:0 -18px}}
+.td-meteor{position:fixed;width:90px;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#fffdf0);filter:drop-shadow(0 0 3px #8a5a2e);rotate:35deg;pointer-events:none;opacity:0;z-index:30;animation:td-meteor 7s linear infinite}
+@keyframes td-meteor{0%{opacity:.9;translate:0 0}18%,100%{opacity:0;translate:260px 182px}}
+.td-orbit{display:block;position:relative;width:130px;height:130px;margin:6px auto;border:2px dashed #f4e7c166;border-radius:50%}
+.td-orbit b{position:absolute;inset:0;margin:auto;width:40px;height:40px;font-size:30px;line-height:40px;text-align:center;animation:td-orbit 12s linear infinite}
+@keyframes td-orbit{from{transform:rotate(var(--a)) translateX(65px) rotate(calc(-1*var(--a)))}to{transform:rotate(calc(var(--a) + 360deg)) translateX(65px) rotate(calc(-1*var(--a) - 360deg))}}
+.td-copy{display:block;margin:16px auto;padding:12px 22px;border:3px solid #8a5a2e;border-radius:30px;background:#fff8e4;color:#3b2a1b;font:800 15px Nunito,sans-serif;cursor:pointer;box-shadow:0 5px 0 #8a5a2e}
+.td-total{margin:12px auto 20px;width:max-content;max-width:100%;padding:12px 28px;border:6px solid #8a5a2e;border-radius:14px;background:#24483a;color:#fff6c9;font:800 18px Nunito,sans-serif;text-align:center}
+.td-total b{display:block;font-size:42px}

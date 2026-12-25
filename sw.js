@@ -1,10 +1,19 @@
-const CACHE_NAME = "desk-dual-classroom-games-v19";
+const CACHE_NAME = "desk-dual-classroom-games-v44";
 const CORE_ASSETS = [
   "/",
   "/index.html",
+  "/welcome.html",
+  "/welcome.css",
+  "/js/welcome.js",
   "/style.css",
   "/index.css",
   "/js/main.js",
+  "/app.css",
+  "/js/v5.js",
+  "/js/v12.js",
+  "/js/v11.js",
+  "/js/v10.js",
+  "/js/v9.js",
   "/js/auth-gate.js",
   "/manifest.json",
   "/assets/icons/icon-192.png",
