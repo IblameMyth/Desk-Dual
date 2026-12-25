@@ -1,0 +1,32 @@
+/* v12: floating game dock + phone fit. Delete v12.css/js to revert. */
+.td-dock,.v5-menu,.v5-tabs{display:none!important}
+.dd-dock{position:fixed;left:50%;translate:-50% 0;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9001;display:flex;gap:6px;box-sizing:border-box;width:max-content;max-width:calc(100vw - 16px);overflow-x:auto;scrollbar-width:none;padding:6px 8px;border:3px solid #8a5a2e;border-radius:22px;background:#24483af5;box-shadow:0 8px 22px #0006}
+.dd-dock :is(a,button){flex:none;width:46px;height:46px;display:grid;place-items:center;align-content:center;padding:0;border:0;border-radius:14px;background:#fff8e4;color:#2b1d12;font-size:21px;line-height:1;text-decoration:none;cursor:pointer;transition:translate .15s,scale .15s}
+.dd-dock small{font:800 9px/1.2 Nunito,sans-serif;margin-top:2px}
+.dd-dock [aria-current]{background:#ffd66b;box-shadow:0 0 0 2px #fff}
+.dd-dock :is(a,button):active{scale:.88}
+@media(hover:hover){.dd-dock :is(a,button):hover{translate:0 -4px}}
+html body{padding-bottom:calc(78px + env(safe-area-inset-bottom,0px))!important}
+html body .v5-dock{bottom:calc(78px + env(safe-area-inset-bottom,0px))}
+@media(max-width:760px){
+html body{overflow-x:hidden;padding-bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}
+.dd-dock :is(a,button){width:44px;height:44px}
+html body .v5-dock{bottom:calc(66px + env(safe-area-inset-bottom,0px))}
+html body :is(.khc-play,.hc-play,.rrc-play,.menu){min-height:0!important;padding-top:6px!important;padding-bottom:6px!important}
+html body :is(.khc-play,.hc-play,.rrc-play) .classroom-label{display:none}
+html body :is(.khc-head,.hc-play-head,.rrc-play-head){margin-block:0 4px!important}
+html body :is(.khc-head,.hc-play-head,.rrc-play-head) h1{font-size:1.35rem!important;margin:0!important}
+html body :is(.khc-panel,.hc-panel,.rrc-panel){margin-block:4px!important;padding:10px!important}
+html body .blackboard-score{margin-block:4px!important;padding-block:6px!important}
+html body .chalk-thought,html body .chalk-date{display:none}
+/* compact home */
+html body.deskdual-home .home-shell{padding:6px 8px!important}
+html body.deskdual-home .home-header{margin:0!important;padding:0!important}
+html body.deskdual-home .home-header h1{font-size:2.2rem!important;margin:0!important}
+html body.deskdual-home :is(.home-header .classroom-label,.home-subtitle,.td-marquee){display:none}
+html body.deskdual-home .game-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin-top:8px!important}
+html body.deskdual-home .game-card{min-height:0!important;padding:8px 4px!important;text-align:center}
+html body.deskdual-home .game-card :is(p,[class*=play],.btn){display:none!important}
+html body.deskdual-home .game-card h2{font-size:.8rem!important;line-height:1.15;margin:4px 0 0!important}
+html body.deskdual-home .game-icon{width:44px!important;height:44px!important;font-size:24px!important;margin:0 auto!important}
+}
