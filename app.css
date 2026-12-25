@@ -218,7 +218,9 @@ html body.welcome-page :is(.game-grid,.v10-tabs,.home-footer,.v5-dock,.v5-menu){
 html body.welcome-page{padding-bottom:env(safe-area-inset-bottom,0px)!important}
 html body.welcome-page .td-marquee{display:block}
 .enter-btn{display:block;margin:16px auto;width:min(100%,340px);box-sizing:border-box;padding:15px 20px;border-radius:30px;background:#ffe27a;color:#2b1d12;font:800 1.05rem Nunito,sans-serif;text-align:center;text-decoration:none;box-shadow:0 4px 0 #9a6534}
-html body.games-page :is(.home-header,.td-marquee,.td-pick){display:none!important}
+html body.games-page :is(.home-header>:not(.header-nav),.td-marquee,.td-pick,.td-plane){display:none!important}
+html body.games-page .home-header{margin:0 0 8px}
+html body.games-page .header-nav{justify-content:center}
 .back-welcome{display:inline-block;margin:8px 0;padding:10px 16px;border:1px solid #fff4;border-radius:30px;color:#f4f4e8;font:800 .85rem Nunito,sans-serif;text-decoration:none}
 
 /* ===== no dock inside games ===== */

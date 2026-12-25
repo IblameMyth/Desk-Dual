@@ -1,0 +1,26 @@
+/* Welcome page extras. Plain CSS/JS; delete welcome.css and js/welcome.js to revert. */
+body.welcome-page{overflow-x:hidden}
+.wl-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.wl-bg i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.3;animation:wl-drift 14s ease-in-out infinite alternate}
+.wl-bg i:nth-child(1){left:-18vmax;top:-20vmax;background:#2fd39a}
+.wl-bg i:nth-child(2){right:-22vmax;top:5vmax;background:#4d8dff;animation-delay:-5s}
+.wl-bg i:nth-child(3){left:25vw;bottom:-35vmax;background:#ffb347;animation-delay:-9s}
+.wl-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(320px circle at var(--x,50%) var(--y,35%),#ffe27a24,transparent 70%),radial-gradient(#ffffff1f 1px,transparent 1.5px) 0 0/26px 26px}
+body.welcome-page .home-shell{position:relative;z-index:1;isolation:isolate}
+body.welcome-page .home-title :is(span,b){background:linear-gradient(110deg,var(--c) 38%,#fff 50%,var(--c) 62%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;animation:wl-shine 4s linear infinite}
+body.welcome-page .home-title span{--c:#f4f4e8}
+body.welcome-page .home-title b{--c:#ffc93c}
+body.welcome-page .enter-btn{position:relative;overflow:hidden;background:linear-gradient(90deg,#ffe27a,#ffb45c,#ff8f7a,#ffe27a) 0 0/300% 100%;animation:wl-shine 5s linear infinite reverse;box-shadow:0 4px 0 #9a6534,0 0 34px #ffc93c66}
+body.welcome-page .enter-btn:hover{translate:0 -3px}
+.wl-sticker{position:absolute;display:grid;place-items:center;width:76px;height:76px;font-size:38px;border-radius:22px;background:#ffffff17;border:1px solid #ffffff38;backdrop-filter:blur(8px);box-shadow:0 14px 30px #0005;text-decoration:none;rotate:var(--r);animation:wl-float 5s ease-in-out infinite alternate;animation-delay:var(--d)}
+.wl-sticker:hover{scale:1.15;background:#ffe27a55}
+.wl-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;margin-top:28px}
+.wl-tile{padding:16px 10px;border-radius:20px;text-align:center;color:#f4f4e8;font:600 .82rem/1.4 Nunito,sans-serif;border:1px solid #ffffff2e;background:linear-gradient(160deg,#ffffff1f,#ffffff08);backdrop-filter:blur(10px);transition:translate .2s,border-color .2s}
+.wl-tile:hover{translate:0 -5px;border-color:#ffe27a}
+.wl-tile b{display:block;font:1.35rem "Lilita One",sans-serif;color:#ffe27a}
+@media(max-width:1100px){.wl-sticker{display:none}}
+@media(max-width:760px){.wl-tiles{gap:8px}.wl-tile{font-size:.7rem;padding:12px 6px}.wl-tile b{font-size:1.05rem}}
+@keyframes wl-drift{to{translate:8vw 6vh;scale:1.2}}
+@keyframes wl-shine{to{background-position:-250% 0}}
+@keyframes wl-float{to{translate:0 -18px}}
+@media(prefers-reduced-motion:reduce){.wl-bg i,.wl-sticker,body.welcome-page .home-title :is(span,b),body.welcome-page .enter-btn{animation:none}}
