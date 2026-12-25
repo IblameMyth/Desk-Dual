@@ -2,15 +2,15 @@
 body.welcome-page{overflow-x:hidden}
 .wl-bg{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .wl-bg i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.3;animation:wl-drift 14s ease-in-out infinite alternate}
-.wl-bg i:nth-child(1){left:-18vmax;top:-20vmax;background:#2fd39a}
-.wl-bg i:nth-child(2){right:-22vmax;top:5vmax;background:#4d8dff;animation-delay:-5s}
-.wl-bg i:nth-child(3){left:25vw;bottom:-35vmax;background:#ffb347;animation-delay:-9s}
-.wl-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(320px circle at var(--x,50%) var(--y,35%),#ffe27a24,transparent 70%),radial-gradient(#ffffff1f 1px,transparent 1.5px) 0 0/26px 26px}
+.wl-bg i:nth-child(1){left:-18vmax;top:-20vmax;background:#3a7d5e}
+.wl-bg i:nth-child(2){right:-22vmax;top:5vmax;background:#3f8f6b;animation-delay:-5s}
+.wl-bg i:nth-child(3){left:25vw;bottom:-35vmax;background:#2c6b50;animation-delay:-9s}
+.wl-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(320px circle at var(--x,50%) var(--y,35%),#cfeadb1c,transparent 70%),radial-gradient(#ffffff1f 1px,transparent 1.5px) 0 0/26px 26px}
 body.welcome-page .home-shell{position:relative;z-index:1;isolation:isolate}
 body.welcome-page .home-title :is(span,b){background:linear-gradient(110deg,var(--c) 38%,#fff 50%,var(--c) 62%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;animation:wl-shine 4s linear infinite}
 body.welcome-page .home-title span{--c:#f4f4e8}
 body.welcome-page .home-title b{--c:#ffc93c}
-body.welcome-page .enter-btn{position:relative;overflow:hidden;background:linear-gradient(90deg,#ffe27a,#ffb45c,#ff8f7a,#ffe27a) 0 0/300% 100%;animation:wl-shine 5s linear infinite reverse;box-shadow:0 4px 0 #9a6534,0 0 34px #ffc93c66}
+body.welcome-page .enter-btn{position:relative;overflow:hidden;background:linear-gradient(90deg,#ffe27a,#fff3b8,#ffe27a,#ffe27a) 0 0/300% 100%;animation:wl-shine 5s linear infinite reverse;box-shadow:0 4px 0 #9a6534,0 0 34px #ffe27a44}
 body.welcome-page .enter-btn:hover{translate:0 -3px}
 .wl-sticker{position:absolute;display:grid;place-items:center;width:76px;height:76px;font-size:38px;border-radius:22px;background:#ffffff17;border:1px solid #ffffff38;backdrop-filter:blur(8px);box-shadow:0 14px 30px #0005;text-decoration:none;rotate:var(--r);animation:wl-float 5s ease-in-out infinite alternate;animation-delay:var(--d)}
 .wl-sticker:hover{scale:1.15;background:#ffe27a55}
@@ -24,3 +24,16 @@ body.welcome-page .enter-btn:hover{translate:0 -3px}
 @keyframes wl-shine{to{background-position:-250% 0}}
 @keyframes wl-float{to{translate:0 -18px}}
 @media(prefers-reduced-motion:reduce){.wl-bg i,.wl-sticker,body.welcome-page .home-title :is(span,b),body.welcome-page .enter-btn{animation:none}}
+
+/* ===== same look on All games and inside the games ===== */
+html body.welcome-page,html body.wl-page{isolation:isolate}
+html body .wl-bg{z-index:-1}
+html body.games-page .home-shell{position:relative;z-index:1}
+html body.wl-page .btn-primary,html body.games-page .card-action{background:linear-gradient(90deg,#ffe27a,#fff3b8,#ffe27a,#ffe27a) 0 0/300% 100%;color:#2b1d12;border-color:#9a6534;box-shadow:0 4px 0 #9a6534,0 0 22px #ffe27a44;animation:wl-shine 5s linear infinite reverse}
+html body.wl-page :is(.khc-panel,.hc-panel,.rrc-panel){border-radius:22px;box-shadow:0 0 0 1px #ffffff40,0 18px 40px #0005}
+@media(max-width:1400px){body.games-page .wl-sticker{display:none}}
+@media(prefers-reduced-motion:reduce){html body.wl-page .btn-primary,html body.games-page .card-action{animation:none}}
+
+/* ===== blackboard green only: no blue or orange glows ===== */
+html body .wl-bg i:nth-child(n){background:#3b7a60;opacity:.28}
+html body .wl-bg::after{background:radial-gradient(320px circle at var(--x,50%) var(--y,35%),#ffffff14,transparent 70%),radial-gradient(#ffffff14 1px,transparent 1.5px) 0 0/26px 26px}
