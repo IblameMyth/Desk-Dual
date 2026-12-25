@@ -16,7 +16,8 @@
     var more = d.createElement('button'); more.type = 'button'; more.innerHTML = '🎒<small>More</small>';
     more.onclick = function () { menu.click(); }; dock.appendChild(more);
   }
-  d.body.appendChild(dock);
+  if (['', 'index', 'about', 'contact', 'stats'].indexOf(page) > -1) d.body.appendChild(dock);
+  else d.body.classList.add('no-dock');
   var cur = dock.querySelector('[aria-current]');
   if (cur) dock.scrollLeft = cur.offsetLeft - dock.clientWidth / 2 + 22;
 

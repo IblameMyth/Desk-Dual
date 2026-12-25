@@ -60,6 +60,7 @@ if (accountButton) {
     onUser((user) => {
       if (user) {
         accountButton.textContent = 'SIGN OUT';
+        document.querySelector('.enter-btn')?.setAttribute('href', 'index.html');
         const hello = document.getElementById('hello');
         if (hello) hello.textContent = `Hi ${(user.displayName || 'there').split(' ')[0]}! Grab a benchmate and pick a game.`;
         accountButton.removeAttribute('href');
@@ -67,6 +68,7 @@ if (accountButton) {
         syncNow().catch(() => {});
       } else {
         accountButton.textContent = 'SIGN IN';
+        document.querySelector('.enter-btn')?.setAttribute('href', 'signin.html?next=index.html');
         const hello = document.getElementById('hello');
         if (hello) hello.textContent = 'Hi there! Grab a benchmate and pick a game.';
         accountButton.setAttribute('href', 'signin.html');

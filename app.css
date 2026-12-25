@@ -220,3 +220,18 @@ html body.welcome-page .td-marquee{display:block}
 .enter-btn{display:block;margin:16px auto;width:min(100%,340px);box-sizing:border-box;padding:15px 20px;border-radius:30px;background:#ffe27a;color:#2b1d12;font:800 1.05rem Nunito,sans-serif;text-align:center;text-decoration:none;box-shadow:0 4px 0 #9a6534}
 html body.games-page :is(.home-header,.td-marquee,.td-pick){display:none!important}
 .back-welcome{display:inline-block;margin:8px 0;padding:10px 16px;border:1px solid #fff4;border-radius:30px;color:#f4f4e8;font:800 .85rem Nunito,sans-serif;text-decoration:none}
+
+/* ===== no dock inside games ===== */
+html body.no-dock{padding-bottom:env(safe-area-inset-bottom,0px)!important}
+html body.no-dock .v5-dock{bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+/* ===== welcome layout ===== */
+html body.welcome-page .home-shell{display:flex;flex-direction:column;justify-content:safe center;align-items:center;min-height:100vh;min-height:100dvh;box-sizing:border-box;width:100%;max-width:820px;margin:0 auto;padding:20px 16px}
+html body.welcome-page .home-header{width:100%;margin:0}
+html body.welcome-page .header-nav{justify-content:center;margin-bottom:28px}
+html body.welcome-page .v7-board{display:flex;flex-direction:column;align-items:center;gap:8px;width:100%}
+html body.welcome-page .v7-board>*{margin-block:0}
+html body.welcome-page .v7-chalk{margin-top:10px}
+html body.welcome-page .enter-btn{order:1;margin:18px 0 4px}
+html body.welcome-page .td-marquee{width:100%;margin:20px 0}
+html body.welcome-page .td-pick{margin:0 auto;width:min(100%,340px)}
+html body.welcome-page .td-plane{display:none}

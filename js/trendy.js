@@ -78,7 +78,7 @@
   dock.addEventListener('pointerleave', function () { size(null); });
 
   if (!on()) return;
-  var sub = d.querySelector('.home-subtitle'), lines = [sub.textContent, 'Free period? Start a match.', 'Last bench champions play here.'], n = 0, len = lines[0].length, dir = -1;
+  var sub = d.body.classList.contains('welcome-page') ? d.createElement('p') : d.querySelector('.home-subtitle'), lines = [sub.textContent, 'Free period? Start a match.', 'Last bench champions play here.'], n = 0, len = lines[0].length, dir = -1;
   sub.classList.add('td-type'); sub.style.minHeight = '3em'; sub.setAttribute('aria-label', lines[0]);
   setTimeout(function type() {
     len += dir; sub.textContent = lines[n].slice(0, len);
