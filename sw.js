@@ -1,4 +1,4 @@
-const CACHE_NAME = "desk-dual-classroom-games-v27";
+const CACHE_NAME = "desk-dual-classroom-games-v28";
 const CORE_ASSETS = [
   "/",
   "/index.html",
@@ -7,8 +7,8 @@ const CORE_ASSETS = [
   "/js/main.js",
   "/v5.css",
   "/js/v5.js",
-  "/v7.css",
-  "/js/v7.js",
+  "/v9.css",
+  "/js/v9.js",
   "/js/auth-gate.js",
   "/manifest.json",
   "/assets/icons/icon-192.png",
