@@ -41,6 +41,26 @@ function card(title, rows) {
   return art;
 }
 
+function report(tried) {
+  document.querySelectorAll('.v5-rank,.v5-chips').forEach((e) => e.remove());
+  const rank = document.createElement('div');
+  rank.className = 'v5-rank';
+  const title = tried >= 9 ? 'Class Monitor' : tried >= 4 ? 'Last Bench Pro' : 'New Admission';
+  rank.innerHTML = `🎖️ ${title}: ${tried} of ${GAMES.length} games tried<progress max="${GAMES.length}" value="${tried}"></progress>`;
+  const chips = document.createElement('div');
+  chips.className = 'v5-chips';
+  ['All games', 'Played'].forEach((label, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.textContent = label; b.setAttribute('aria-pressed', String(!i));
+    b.onclick = () => {
+      [...chips.children].forEach((c) => c.setAttribute('aria-pressed', String(c === b)));
+      [...grid.children].forEach((c) => { c.hidden = !!i && !c.dataset.played; });
+    };
+    chips.appendChild(b);
+  });
+  grid.before(rank, chips);
+}
+
 let shownFor = null;
 onUser(async (user) => {
   if (!user || shownFor === user.uid) return;
@@ -48,5 +68,10 @@ onUser(async (user) => {
   owner.textContent = `Report card of ${user.displayName || 'Player'} — only you can see this.`;
   let stats = {};
   try { stats = await getGameStats(); } catch (_) { owner.textContent += ' (Could not load saved stats right now.)'; }
-  grid.replaceChildren(...GAMES.map(([id, title, rows]) => card(title, rows(stats[id] || {}))));
+  grid.replaceChildren(...GAMES.map(([id, title, rows]) => {
+    const el = card(title, rows(stats[id] || {}));
+    el.dataset.played = stats[id] ? '1' : '';
+    return el;
+  }));
+  report(GAMES.filter(([id]) => stats[id]).length);
 });

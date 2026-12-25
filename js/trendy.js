@@ -159,11 +159,6 @@
     var words = title.textContent.trim().split(/\s+/); title.setAttribute('aria-label', words.join(' ')); title.textContent = '';
     words.forEach(function (w, i) { var s = make('span', 'td-word', w + ' '); s.style.animationDelay = i * 0.18 + 's'; title.appendChild(s); });
   }
-  if (title) {
-    var orbit = make('span', 'td-orbit'); orbit.setAttribute('aria-hidden', 'true');
-    ['✏️', '📏', '📒', '🖊️'].forEach(function (x, i) { var b = make('b', '', x); b.style.setProperty('--a', i * 90 + 'deg'); b.style.transform = 'rotate(' + i * 90 + 'deg) translateX(65px) rotate(' + -i * 90 + 'deg)'; if (!on) b.style.animation = 'none'; orbit.appendChild(b); });
-    title.before(orbit);
-  }
   if (on) for (var i = 0; i < 6; i++) { var m = make('i', 'td-meteor'); m.style.left = i * 17 + '%'; m.style.top = (i * 29) % 60 + '%'; m.style.animationDelay = i * 1.3 + 's'; d.body.appendChild(m); }
 
   var mail = (d.querySelector('.contact-card') || {}).textContent, found = mail && mail.match(/[\w.+-]+@[\w-]+\.\w+/);

@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="fx.css">
 <link rel="stylesheet" href="trendy.css">
+<link rel="stylesheet" href="v5.css">
 </head>
 <body class="about-page contact-page">
   <main class="about-shell">
@@ -33,7 +34,7 @@
       <p class="about-lead">Have feedback, found a bug, or have an idea for the next classroom challenge? Drop us a message or connect through the links below.</p>
 
       <section class="contact-grid" aria-label="Contact options">
-        <a class="contact-card" href="https://mail.google.com/">
+        <a class="contact-card" href="mailto:mithileshladdha12345@gmail.com">
           <span class="contact-icon">📧</span>
           <span>
             <strong>Email</strong>
@@ -72,6 +73,10 @@
 
       
 
+      <h2 class="v5-h">Pass a note</h2>
+<form class="v5-note" id="v5-note"><select id="v5-kind" aria-label="Note type"><option>Feedback</option><option>Bug report</option><option>Game idea</option></select><input id="v5-name" aria-label="Your name" placeholder="Your name"><textarea id="v5-msg" aria-label="Message" rows="4" placeholder="Write your note" required></textarea><button class="btn btn-primary" type="submit">Open in email app</button></form>
+<script>document.getElementById('v5-note').addEventListener('submit',function(e){e.preventDefault();var v=function(i){return document.getElementById(i).value};location.href='mailto:mithileshladdha12345@gmail.com?subject='+encodeURIComponent('Desk Dual: '+v('v5-kind'))+'&body='+encodeURIComponent(v('v5-msg')+'\n\n- '+v('v5-name'))});</script>
+
       <footer class="about-footer contact-footer">
         <a class="btn btn-small" href="index.html">HOME</a>
       </footer>
@@ -80,5 +85,6 @@
 <script src="js/classroom-sounds.js"></script>
 <script src="js/fx.js"></script>
 <script src="js/trendy.js"></script>
+<script src="js/v5.js"></script>
 </body>
 </html>
