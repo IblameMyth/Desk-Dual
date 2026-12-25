@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 const CACHE_NAME = "desk-dual-classroom-games-v44";
+=======
+const CACHE_NAME = "desk-dual-classroom-games-v43";
+>>>>>>> 86ad88054365a8b4ddc190d7852cd1fb7dae61b4
 const CORE_ASSETS = [
   "/",
   "/index.html",

@@ -1,6 +1,10 @@
 (function () {
   var d = document, shell = d.querySelector('.home-shell');
+<<<<<<< HEAD
   var cl = d.body.classList, welcome = cl.contains('welcome-page'), lobby = welcome || cl.contains('games-page') || cl.contains('signin-page') || cl.contains('board-page');
+=======
+  var cl = d.body.classList, welcome = cl.contains('welcome-page'), lobby = welcome || cl.contains('games-page') || cl.contains('signin-page');
+>>>>>>> 86ad88054365a8b4ddc190d7852cd1fb7dae61b4
   if (!welcome) cl.add('wl-page');
   var bg = d.createElement('div'); bg.className = 'wl-bg'; bg.setAttribute('aria-hidden', 'true');
   bg.innerHTML = '<i></i><i></i><i></i>'; d.body.prepend(bg);
