@@ -1,6 +1,6 @@
 (function () {
   var d = document, shell = d.querySelector('.home-shell');
-  var cl = d.body.classList, welcome = cl.contains('welcome-page'), lobby = welcome || cl.contains('games-page');
+  var cl = d.body.classList, welcome = cl.contains('welcome-page'), lobby = welcome || cl.contains('games-page') || cl.contains('signin-page');
   if (!welcome) cl.add('wl-page');
   var bg = d.createElement('div'); bg.className = 'wl-bg'; bg.setAttribute('aria-hidden', 'true');
   bg.innerHTML = '<i></i><i></i><i></i>'; d.body.prepend(bg);

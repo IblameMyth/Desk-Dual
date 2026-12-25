@@ -10,30 +10,25 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="index.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="welcome.css">
 </head>
-<body class="about-page">
-  <main class="about-shell">
-    <header class="about-topbar">
-      <a class="about-brand" href="index.html">DESK DUAL</a>
-      <span class="about-kicker">ATTENDANCE REGISTER</span>
+<body class="menu-page signin-page">
+  <main class="home-shell">
+    <header class="home-header">
+      <div class="classroom-label">STD 9-A&nbsp; • &nbsp;THE CLASSROOM GAME ZONE</div>
+      <p class="home-eyebrow">ATTENDANCE REGISTER</p>
+      <h1 class="home-title"><span>DESK</span> <b>DUAL</b></h1>
+      <p class="home-subtitle">Sign in to save your name, pens and progress on any device.</p>
     </header>
-    <section class="about-board" aria-labelledby="signin-title">
-      <h1 class="about-chalk-title" id="signin-title">Sign in</h1>
-      <p class="about-lead">Sign in with Google to enter Desk Dual. Your name, pens and progress are saved and follow you to any device.</p>
-      <div class="about-section-grid signin-grid">
-        <article class="about-card signin-card">
-          <h2>🔔 Mark your attendance</h2>
-          <p>No password needed. Sign in once to enter the classroom; your progress is saved to your account.</p>
-          <button class="btn btn-primary" type="button" id="google-signin">SIGN IN WITH GOOGLE</button>
-          <p id="signin-status" role="status" aria-live="polite" style="min-height:1.4em"></p>
-        </article>
-      </div>
-      <footer class="about-footer">
-        <a class="btn about-back" href="index.html">← BACK TO HOME</a>
-      </footer>
+    <section class="signin-glass" aria-labelledby="signin-title">
+      <h2 id="signin-title">🔔 Mark your attendance</h2>
+      <p>No password needed. Sign in once and stay signed in until you sign out.</p>
+      <button class="enter-btn" type="button" id="google-signin">Sign in with Google</button>
+      <p id="signin-status" role="status" aria-live="polite"></p>
     </section>
+    <a class="back-welcome" href="welcome.html">← Back to welcome</a>
   </main>
   <script type="module" src="js/signin.js"></script>
 <script src="js/v5.js"></script>

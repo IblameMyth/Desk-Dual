@@ -7,9 +7,9 @@ body.welcome-page{overflow-x:hidden}
 .wl-bg i:nth-child(3){left:25vw;bottom:-35vmax;background:#2c6b50;animation-delay:-9s}
 .wl-bg::after{content:"";position:absolute;inset:0;background:radial-gradient(320px circle at var(--x,50%) var(--y,35%),#cfeadb1c,transparent 70%),radial-gradient(#ffffff1f 1px,transparent 1.5px) 0 0/26px 26px}
 body.welcome-page .home-shell{position:relative;z-index:1;isolation:isolate}
-body.welcome-page .home-title :is(span,b){background:linear-gradient(110deg,var(--c) 38%,#fff 50%,var(--c) 62%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;animation:wl-shine 4s linear infinite}
-body.welcome-page .home-title span{--c:#f4f4e8}
-body.welcome-page .home-title b{--c:#ffc93c}
+body:is(.welcome-page,.signin-page) .home-title :is(span,b){background:linear-gradient(110deg,var(--c) 38%,#fff 50%,var(--c) 62%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important;animation:wl-shine 4s linear infinite}
+body:is(.welcome-page,.signin-page) .home-title span{--c:#f4f4e8}
+body:is(.welcome-page,.signin-page) .home-title b{--c:#ffc93c}
 body.welcome-page .enter-btn{position:relative;overflow:hidden;background:linear-gradient(90deg,#ffe27a,#fff3b8,#ffe27a,#ffe27a) 0 0/300% 100%;animation:wl-shine 5s linear infinite reverse;box-shadow:0 4px 0 #9a6534,0 0 34px #ffe27a44}
 body.welcome-page .enter-btn:hover{translate:0 -3px}
 .wl-sticker{position:absolute;display:grid;place-items:center;width:76px;height:76px;font-size:38px;border-radius:22px;background:#ffffff17;border:1px solid #ffffff38;backdrop-filter:blur(8px);box-shadow:0 14px 30px #0005;text-decoration:none;rotate:var(--r);animation:wl-float 5s ease-in-out infinite alternate;animation-delay:var(--d)}
@@ -23,7 +23,7 @@ body.welcome-page .enter-btn:hover{translate:0 -3px}
 @keyframes wl-drift{to{translate:8vw 6vh;scale:1.2}}
 @keyframes wl-shine{to{background-position:-250% 0}}
 @keyframes wl-float{to{translate:0 -18px}}
-@media(prefers-reduced-motion:reduce){.wl-bg i,.wl-sticker,body.welcome-page .home-title :is(span,b),body.welcome-page .enter-btn{animation:none}}
+@media(prefers-reduced-motion:reduce){.wl-bg i,.wl-sticker,body:is(.welcome-page,.signin-page) .home-title :is(span,b),body.welcome-page .enter-btn{animation:none}}
 
 /* ===== same look on All games and inside the games ===== */
 html body.welcome-page,html body.wl-page{isolation:isolate}
@@ -37,3 +37,22 @@ html body.wl-page :is(.khc-panel,.hc-panel,.rrc-panel){border-radius:22px;box-sh
 /* ===== blackboard green only: no blue or orange glows ===== */
 html body .wl-bg i:nth-child(n){background:#3b7a60;opacity:.28}
 html body .wl-bg::after{background:radial-gradient(320px circle at var(--x,50%) var(--y,35%),#ffffff14,transparent 70%),radial-gradient(#ffffff14 1px,transparent 1.5px) 0 0/26px 26px}
+
+/* ===== sign-in: same board and theme as welcome ===== */
+html body.signin-page .home-shell{position:relative;z-index:1;display:flex;flex-direction:column;justify-content:safe center;align-items:center;gap:18px;min-height:100vh;min-height:100dvh;box-sizing:border-box;width:100%;max-width:640px;margin:0 auto;padding:28px 18px;text-align:center;color:#f4f4e8;font-family:Nunito,sans-serif}
+.signin-glass{width:100%;box-sizing:border-box;padding:24px 18px;border:1px solid #ffffff38;border-radius:24px;background:linear-gradient(160deg,#ffffff1f,#ffffff08);backdrop-filter:blur(10px);box-shadow:0 18px 40px #0005}
+.signin-glass h2{margin:0;font:400 1.6rem "Lilita One",sans-serif;color:#ffe27a}
+.signin-glass p{margin:10px 0;font-weight:800;line-height:1.5}
+.signin-glass .enter-btn{border:0;cursor:pointer}
+.signin-glass .enter-btn:disabled{opacity:.6;cursor:wait}
+
+/* ===== phone fit: nothing wider than the screen ===== */
+html:has(body:is(.welcome-page,.games-page,.signin-page)){overflow-x:hidden}
+body:is(.welcome-page,.games-page,.signin-page){overflow-x:hidden}
+html body:is(.welcome-page,.games-page) :is(.home-shell,.home-header,.v7-board){min-width:0;max-width:100%}
+html body.welcome-page .td-marquee{min-width:0;width:100%;max-width:100%;overflow:hidden}
+html body.signin-page .home-header .home-subtitle{color:#f4f4e8}
+html body.signin-page .home-header .home-eyebrow{color:#ffe27a}
+html body.games-page .td-ticker{display:none!important}
+html body.welcome-page .td-ticker{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
+html body.deskdual-home.games-page .game-grid .game-card p{display:block!important;font-size:.76rem;margin:5px 0 8px}
