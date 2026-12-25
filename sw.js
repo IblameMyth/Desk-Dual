@@ -1,4 +1,4 @@
-const CACHE_NAME = "desk-dual-classroom-games-v21";
+const CACHE_NAME = "desk-dual-classroom-games-v22";
 const CORE_ASSETS = [
   "/",
   "/index.html",

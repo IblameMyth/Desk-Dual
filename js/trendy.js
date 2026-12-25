@@ -32,3 +32,103 @@
     setTimeout(function () { p.remove(); }, 700);
   });
 })();
+
+/* round 2 (home page only) */
+(function () {
+  var d = document, grid = d.querySelector('.deskdual-home .game-grid');
+  if (!grid) return;
+  var on = function () { return d.documentElement.classList.contains('fx-ready'); };
+  var sound = function (n) { var s = window.ClassroomSounds; if (s && s[n]) s[n](); };
+  var cards = Array.prototype.slice.call(grid.querySelectorAll('.game-card'));
+  var playable = cards.filter(function (c) { return c.classList.contains('playable'); });
+
+  var pick = d.createElement('button'), busy = false;
+  pick.type = 'button'; pick.className = 'td-pick'; pick.textContent = '🎲 Roll call: pick a game for us';
+  grid.before(pick);
+  pick.addEventListener('click', function () {
+    if (busy || !playable.length) return; busy = true;
+    cards.forEach(function (c) { c.classList.remove('td-chosen'); });
+    var end = Math.floor(Math.random() * playable.length), i = 0, steps = on() ? 12 + end : 1, prev;
+    (function hop() {
+      if (prev) prev.classList.remove('td-chosen');
+      prev = playable[(end - (steps - 1 - i) + playable.length * 9) % playable.length];
+      prev.classList.add('td-chosen');
+      if (++i < steps) { sound('hover'); setTimeout(hop, 60 + i * 7); }
+      else { busy = false; sound('pop'); prev.scrollIntoView({ block: 'center', behavior: on() ? 'smooth' : 'auto' }); prev.focus({ preventScroll: true }); }
+    })();
+  });
+
+  var dock = d.createElement('nav'); dock.className = 'td-dock'; dock.setAttribute('aria-label', 'Quick game dock');
+  playable.forEach(function (c) {
+    var b = d.createElement('button'); b.type = 'button';
+    b.textContent = (c.querySelector('.game-icon') || {}).textContent || '🎮';
+    b.setAttribute('aria-label', (c.querySelector('h2') || c).textContent.trim());
+    b.addEventListener('click', function () { c.click(); });
+    b.addEventListener('pointerenter', function () { sound('hover'); });
+    dock.appendChild(b);
+  });
+  d.body.appendChild(dock);
+  function size(x) {
+    Array.prototype.forEach.call(dock.children, function (b) {
+      var r = b.getBoundingClientRect(), k = x === null || !on() ? 0 : Math.max(0, 1 - Math.abs(x - r.left - r.width / 2) / 110);
+      b.style.width = b.style.height = 40 + 24 * k + 'px'; b.style.fontSize = 21 + 13 * k + 'px';
+    });
+  }
+  dock.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') size(e.clientX); });
+  dock.addEventListener('pointerleave', function () { size(null); });
+
+  if (!on()) return;
+  var sub = d.querySelector('.home-subtitle'), lines = [sub.textContent, 'Free period? Start a match.', 'Last bench champions play here.'], n = 0, len = lines[0].length, dir = -1;
+  sub.classList.add('td-type'); sub.style.minHeight = '3em'; sub.setAttribute('aria-label', lines[0]);
+  setTimeout(function type() {
+    len += dir; sub.textContent = lines[n].slice(0, len);
+    var wait = dir > 0 ? 55 : 25;
+    if (len <= 0) { dir = 1; n = (n + 1) % lines.length; }
+    else if (len >= lines[n].length && dir > 0) { dir = -1; wait = 2600; }
+    setTimeout(type, wait);
+  }, 3000);
+
+  function plane() { if (d.hidden) return; var p = d.createElement('div'); p.className = 'td-plane'; p.textContent = '✈️'; p.setAttribute('aria-hidden', 'true'); d.body.appendChild(p); setTimeout(function () { p.remove(); }, 6100); }
+  setTimeout(plane, 1500); setInterval(plane, 18000);
+
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) {
+      if (!e.isIntersecting) return; io.unobserve(e.target); e.target.classList.add('td-in');
+      setTimeout(function () { e.target.classList.remove('td-in'); }, 600);
+    }); });
+    cards.forEach(function (c) { if (c.getBoundingClientRect().top > innerHeight) io.observe(c); });
+  }
+})();
+
+/* round 3: game pages */
+(function () {
+  var d = document;
+  if (d.body.classList.contains('deskdual-home') || !d.documentElement.classList.contains('fx-ready')) return;
+  var glow = d.createElement('div'), current = null;
+  glow.className = 'td-glow'; glow.setAttribute('aria-hidden', 'true'); glow.innerHTML = '<span class="td-beam"></span>';
+  function hide() { current = null; glow.classList.remove('on'); }
+  d.addEventListener('pointermove', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    var el = e.target.closest && e.target.closest('button,.btn,.game-card');
+    if (!el || el.disabled) return hide();
+    var r = el.getBoundingClientRect(), s = glow.style;
+    if (el !== current) {
+      current = el;
+      /* a modal dialog sits above the page, so the glow has to live inside it */
+      (el.closest('dialog[open]') || d.body).appendChild(glow);
+      s.borderRadius = getComputedStyle(el).borderRadius;
+    }
+    s.left = r.left + 'px'; s.top = r.top + 'px'; s.width = r.width + 'px'; s.height = r.height + 'px';
+    var g = glow.getBoundingClientRect(); /* correct for transformed parents */
+    s.left = 2 * r.left - g.left + 'px'; s.top = 2 * r.top - g.top + 'px';
+    s.setProperty('--x', e.clientX - r.left + 'px'); s.setProperty('--y', e.clientY - r.top + 'px');
+    glow.classList.add('on');
+  }, true);
+  ['pointerdown', 'scroll'].forEach(function (n) { d.addEventListener(n, hide, true); });
+
+  var tips = ['✏️ Chalk ready. Choose your mode!', '🔔 Bell rung. Challenge your benchmate.', '📒 Notebook closed, game on.', '👀 Watch out, the teacher is coming!'];
+  if (/signin|stats|about|contact/.test(location.pathname)) return;
+  var tip = d.createElement('div'); tip.className = 'td-tip'; tip.setAttribute('role', 'status');
+  tip.textContent = tips[Math.floor(Math.random() * tips.length)];
+  d.body.appendChild(tip); setTimeout(function () { tip.remove(); }, 4600);
+})();
