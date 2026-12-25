@@ -15,7 +15,7 @@
   var reveal = function () { var s = document.getElementById('auth-gate-hide'); if (s) s.remove(); };
   var toSignIn = function () {
     var here = location.pathname.split('/').pop() || 'index.html';
-    location.replace('signin.html?next=' + encodeURIComponent(here));
+    location.replace(here === 'index.html' ? 'welcome.html' : 'signin.html?next=' + encodeURIComponent(here));
   };
 
   window.DeskStats = {
