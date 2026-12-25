@@ -56,7 +56,6 @@ html body.signin-page .home-header .home-eyebrow{color:#ffe27a}
 html body.games-page .td-ticker{display:none!important}
 html body.welcome-page .td-ticker{width:100%;min-width:0;max-width:100%;box-sizing:border-box}
 html body.deskdual-home.games-page .game-grid .game-card p{display:block!important;font-size:.76rem;margin:5px 0 8px}
-<<<<<<< HEAD
 
 /* ===== My Stats, About, Contact: same board and theme ===== */
 html:has(body.board-page){overflow-x:hidden;background:#1f4536}
@@ -75,5 +74,3 @@ html body.board-page .stats-row{border-color:#ffffff38}
 html body.board-page .about-footer .btn{border-radius:30px}
 @media(max-width:1400px){body.board-page .wl-sticker{display:none}}
 @media(prefers-reduced-motion:reduce){html body.board-page .about-chalk-title{animation:none}}
-=======
->>>>>>> 86ad88054365a8b4ddc190d7852cd1fb7dae61b4

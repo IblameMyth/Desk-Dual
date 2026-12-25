@@ -1,0 +1,14 @@
+.dd-head,.dd-back{display:none}
+body.dd-setup .dd-head{display:block;min-height:0!important;height:auto!important;margin:0 auto!important;padding-top:52px!important;padding-bottom:0!important;border:0!important;box-shadow:none!important;background:none!important;text-align:center;zoom:1!important}
+body.dd-setup #play-area{zoom:1!important}
+body.dd-setup #play-area>:not(.dd-head):not(.v7-acc):not(#setup-ai):not(#setup-friends):not(#ai-panel):not(#friends-panel):not(:has(#setup-ai,#setup-friends,#ai-panel,#friends-panel)){display:none!important}
+body.dd-setup :is(.khc-play-nav,.rrc-play-nav,.hc-play-nav,.chalk-scorebox){display:none!important}
+body.dd-setup :is(#setup-ai,#setup-friends,#ai-panel,#friends-panel){width:min(100%,560px);margin:12px auto 0}
+body.dd-setup .dd-back{display:block;width:100%;margin:12px 0 0}
+body.dd-setup .dd-head .khc-title{font-size:clamp(2rem,9.5vw,4.6rem)!important}
+body.dd-setup .dd-head>.khc-home{position:absolute;top:12px;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap}
+body.dd-setup .dd-head{position:relative}
+body.dd-setup .dd-head .khc-home{position:static!important;display:inline-block;transform:none}
+body.dd-setup .dd-head .classroom-label{display:table;margin-left:auto;margin-right:auto}
+body.dd-setup .dd-head :is(h1,h1 *){max-width:100%}
+@media(max-width:600px){body.dd-setup.dd-setup .dd-head h1{font-size:clamp(2rem,10vw,2.7rem)!important}}

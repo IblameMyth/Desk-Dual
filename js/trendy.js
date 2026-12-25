@@ -154,11 +154,6 @@
   }
   d.querySelectorAll('.about-card,.contact-card').forEach(deco);
 
-  var title = board.querySelector('.about-chalk-title');
-  if (on && title) {
-    var words = title.textContent.trim().split(/\s+/); title.setAttribute('aria-label', words.join(' ')); title.textContent = '';
-    words.forEach(function (w, i) { var s = make('span', 'td-word', w + ' '); s.style.animationDelay = i * 0.18 + 's'; title.appendChild(s); });
-  }
   if (on) for (var i = 0; i < 6; i++) { var m = make('i', 'td-meteor'); m.style.left = i * 17 + '%'; m.style.top = (i * 29) % 60 + '%'; m.style.animationDelay = i * 1.3 + 's'; d.body.appendChild(m); }
 
   var mail = (d.querySelector('.contact-card') || {}).textContent, found = mail && mail.match(/[\w.+-]+@[\w-]+\.\w+/);
