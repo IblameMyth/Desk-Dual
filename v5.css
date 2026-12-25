@@ -24,3 +24,26 @@ html.fx-ready :is(button,.btn,.contact-card,.v5-tile):not(:disabled){transition:
 .v5-chips button{padding:8px 16px;border:3px solid #8a5a2e;border-radius:20px;background:#fff8e4;color:#2b1d12;font:800 .85rem Nunito,sans-serif;cursor:pointer}
 .v5-chips button[aria-pressed=true]{background:#ffd66b}
 @media(prefers-reduced-motion:reduce){.v5-chalk{display:none}}
+.v5-menu{position:fixed;left:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:9000;width:44px;height:44px;border:3px solid #8a5a2e;border-radius:50%;background:#fff8e4;font-size:19px;cursor:pointer;padding:0}
+.v5-tabs{display:none;position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom,0px));z-index:9000;padding:6px;border:4px solid #8a5a2e;border-radius:20px;background:#24483af2}
+.v5-tabs>*{flex:1;display:grid;justify-items:center;gap:2px;padding:5px 0;border:0;border-radius:12px;background:none;color:#f4f4e8;font:800 11px Nunito,sans-serif;text-decoration:none;cursor:pointer}
+.v5-tabs b{font-size:19px}
+.v5-tabs [aria-current]{background:#ffd66b;color:#2b1d12}
+.v5-sheet{width:min(560px,100%);max-width:100%;max-height:82dvh;margin:auto auto 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));border:6px solid #8a5a2e;border-bottom:0;border-radius:24px 24px 0 0;background:#24483a;color:#f4f4e8}
+.v5-sheet[open]{animation:v5sheet .25s ease-out}
+@keyframes v5sheet{from{translate:0 40%;opacity:0}}
+.v5-sheet::backdrop{background:#0008}
+.v5-sheet header{display:flex;gap:8px;margin-bottom:10px}
+.v5-sheet input{flex:1;min-width:0;padding:11px 14px;border:3px solid #8a5a2e;border-radius:30px;font:800 1rem Nunito,sans-serif}
+.v5-sheet header button{width:44px;border:3px solid #8a5a2e;border-radius:50%;background:#fff8e4;cursor:pointer}
+.v5-sheet .v5-tile{text-align:center}
+.v5-sheet nav{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:14px}
+.v5-sheet nav a{color:#ffe29a;font:800 .9rem Nunito,sans-serif}
+.v5-sheet [hidden]{display:none}
+@media(max-width:700px){
+ body.v5-hastabs{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))!important}
+ .v5-hastabs .v5-tabs{display:flex}
+ .v5-hastabs .v5-menu,.td-dock{display:none!important}
+ .v5-hastabs .td-tip{bottom:100px}
+}
+.td-tip{bottom:calc(66px + env(safe-area-inset-bottom,0px))!important}@media(max-width:700px){.v5-hastabs .td-tip{bottom:100px!important}}

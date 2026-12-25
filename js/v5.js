@@ -22,13 +22,6 @@
       var el = e.target.closest('button,.btn,.v5-tile,.contact-card');
       if (el && !el.disabled && e.pointerType === 'mouse' && !el.contains(e.relatedTarget)) snd('hover');
     });
-    var dock = make('nav', 'v5-dock'), t = make('button', '', '🎒'); t.type = 'button'; t.setAttribute('aria-label', 'Open quick menu'); t.setAttribute('aria-expanded', 'false');
-    t.onclick = function () { t.setAttribute('aria-expanded', String(dock.classList.toggle('open'))); snd('pop'); };
-    dock.appendChild(t);
-    [['🏠', 'Home', 'index.html'], ['📊', 'My stats', 'stats.html'], ['ℹ️', 'About', 'about.html'], ['✉️', 'Contact', 'contact.html']].forEach(function (x) {
-      var a = make('a', '', x[0]); a.href = x[2]; a.title = x[1]; a.setAttribute('aria-label', x[1]); dock.appendChild(a);
-    });
-    d.body.appendChild(dock);
   }
   if (!on()) return;
   ['✏️', '📏', '📒', '🖍️', '📐'].forEach(function (x, i) { var c = make('span', 'v5-chalk', x); c.setAttribute('aria-hidden', 'true'); c.style.left = 4 + i * 22 + '%'; c.style.animationDelay = i * 3.4 + 's'; d.body.appendChild(c); });
@@ -46,4 +39,34 @@
       if (k >= text.length) clearInterval(id);
     }, 35);
   }
+})();
+
+/* app navigation: bottom tabs on phones, game drawer with search everywhere */
+(function () {
+  var d = document, page = location.pathname.split('/').pop().replace('.html', '') || 'index';
+  var games = [["ashta-chamma.html", "🎲", "Ashta Chamma"], ["battleship.html", "🚢", "Battleship"], ["behrupiye-ko-pakdo.html", "🕵️", "Behrupiye Ko Pakdo"], ["bottle-flip.html", "🍾", "Bottle Flip"], ["chidiya-udd.html", "🐦", "Chidiya Udd"], ["chop-sticks.html", "🥢", "Chop Sticks"], ["hand-cricket.html", "🏏", "Hand Cricket"], ["npat.html", "📝", "Name Place Animal Thing"], ["pencil-tower.html", "✏️", "Pencil-Box Tower"], ["penfight.html", "🖊️", "Pen Fight"], ["raja-rani.html", "👑", "Raja Rani Chor Sipahi"], ["stone-paper-scissors.html", "✊", "Stone Paper Scissors"]];
+  var el = function (h) { var t = d.createElement('template'); t.innerHTML = h.trim(); return t.content.firstChild; };
+  var links = [['index', '🏠', 'Home'], ['stats', '📊', 'My stats'], ['about', 'ℹ️', 'About'], ['contact', '✉️', 'Contact']];
+  var sheet = el('<dialog class="v5-sheet" aria-label="All games"><header><input type="search" placeholder="Search games" aria-label="Search games"><button type="button" aria-label="Close">✕</button></header><div class="v5-bento"></div><p hidden>No game by that name. Try another word.</p><nav></nav></dialog>');
+  var list = sheet.querySelector('.v5-bento'), input = sheet.querySelector('input'), none = sheet.querySelector('p');
+  games.forEach(function (g) { list.appendChild(el('<a class="v5-tile" href="' + g[0] + '"><b>' + g[1] + '</b>' + g[2] + '</a>')); });
+  links.forEach(function (l) { sheet.querySelector('nav').appendChild(el('<a href="' + l[0] + '.html">' + l[1] + ' ' + l[2] + '</a>')); });
+  input.oninput = function () {
+    var q = input.value.trim().toLowerCase(), hits = 0;
+    Array.prototype.forEach.call(list.children, function (c) { c.hidden = c.textContent.toLowerCase().indexOf(q) < 0; if (!c.hidden) hits++; });
+    none.hidden = hits > 0;
+  };
+  sheet.querySelector('button').onclick = function () { sheet.close(); };
+  sheet.onclick = function (e) { if (e.target === sheet) sheet.close(); };
+  /* keep typing in the search box away from the games' key controls */
+  sheet.onkeydown = sheet.onkeyup = function (e) { e.stopPropagation(); };
+  var open = function () { sheet.showModal(); var s = window.ClassroomSounds; if (s && s.pop) s.pop(); };
+  d.body.appendChild(sheet);
+  var menu = el('<button type="button" class="v5-menu" aria-label="All games and pages">🎒</button>'); menu.onclick = open; d.body.appendChild(menu);
+  if (page !== 'index' && !links.some(function (l) { return l[0] === page; })) return;
+  d.body.classList.add('v5-hastabs');
+  var tabs = el('<nav class="v5-tabs" aria-label="Main"></nav>');
+  links.forEach(function (l) { tabs.appendChild(el('<a href="' + l[0] + '.html"' + (l[0] === page ? ' aria-current="page"' : '') + '><b>' + l[1] + '</b>' + l[2] + '</a>')); });
+  var b = el('<button type="button"><b>🎮</b>Games</button>'); b.onclick = open; tabs.insertBefore(b, tabs.children[1]);
+  d.body.appendChild(tabs);
 })();
