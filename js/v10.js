@@ -34,3 +34,26 @@
   });
   grid.before(bar);
 })();
+
+/* ripple on game cards */
+(function () {
+  var d = document;
+  d.querySelectorAll('a.game-card').forEach(function (card) {
+    function ripple(x, y) {
+      var box = card.getBoundingClientRect(), size = Math.hypot(box.width, box.height) * 2;
+      var wrap = d.createElement('span'), dot = d.createElement('i');
+      wrap.className = 'card-ripple'; wrap.setAttribute('aria-hidden', 'true');
+      dot.style.cssText = 'width:' + size + 'px;height:' + size + 'px;left:' + (x - box.left - size / 2) + 'px;top:' + (y - box.top - size / 2) + 'px';
+      wrap.appendChild(dot); card.appendChild(wrap);
+      setTimeout(function () { wrap.remove(); }, 650);
+    }
+    card.addEventListener('click', function (e) {
+      if (e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+      var box = card.getBoundingClientRect(), keyboard = e.detail === 0;
+      ripple(keyboard ? box.left + box.width / 2 : e.clientX, keyboard ? box.top + box.height / 2 : e.clientY);
+      if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+      e.preventDefault();
+      setTimeout(function () { location.href = card.href; }, 380);
+    });
+  });
+})();

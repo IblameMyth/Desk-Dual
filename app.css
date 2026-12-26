@@ -237,3 +237,10 @@ html body.welcome-page .enter-btn{order:1;margin:18px 0 4px}
 html body.welcome-page .td-marquee{width:100%;margin:20px 0}
 html body.welcome-page .td-pick{margin:0 auto;width:min(100%,340px)}
 html body.welcome-page .td-plane{display:none}
+
+/* ripple on game cards */
+a.game-card{position:relative;-webkit-tap-highlight-color:transparent}
+.card-ripple{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:10}
+.card-ripple i{position:absolute;border-radius:50%;background:rgba(228,87,46,.32);animation:card-ripple .6s ease-out forwards}
+@keyframes card-ripple{from{transform:scale(0);opacity:1}70%{opacity:.8}to{transform:scale(1);opacity:0}}
+@media(hover:none){html body a.game-card :is(.td-spot,.td-beam,.v10-fx){display:none!important}}
