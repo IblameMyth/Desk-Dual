@@ -8,14 +8,6 @@
   addEventListener('scroll', function () { var m = root.scrollHeight - innerHeight; bar.style.scale = (m > 0 ? scrollY / m : 0) + ' 1'; }, { passive: true });
   d.addEventListener('pointerdown', function (e) {
     snd('unlock');
-    if (!on() || !e.target.closest('button,a,.btn')) return;
-    var host = e.target.closest('dialog[open]') || d.body;
-    for (var i = 0; i < 8; i++) (function (i) {
-      var s = make('i', 'v5-spark'), a = i * Math.PI / 4; host.appendChild(s);
-      s.style.left = e.clientX + 'px'; s.style.top = e.clientY + 'px'; s.style.background = ['#fff', '#ffd66b', '#8fd0ff', '#ff9d9d'][i % 4];
-      var an = s.animate([{ transform: 'rotate(' + a + 'rad) translateX(6px)', opacity: 1 }, { transform: 'rotate(' + a + 'rad) translateX(34px) scaleX(.2)', opacity: 0 }], 420);
-      an.onfinish = function () { s.remove(); };
-    })(i);
   }, true);
   if (!home) {
     d.addEventListener('pointerover', function (e) {

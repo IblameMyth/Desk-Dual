@@ -122,7 +122,7 @@
     D.addEventListener('pointerdown', function () { var s = sfx(); if (s && s.unlock) s.unlock(); }, { once: true, capture: true });
     D.addEventListener('pointerdown', function (e) {
       var el = e.target && e.target.closest && e.target.closest(CLICKABLE);
-      if (el && !el.disabled && !el.matches('.game-card')) ring(e.clientX, e.clientY);
+      /* tap ring removed */
     }, true);
     D.addEventListener('click', function (e) {
       if (soundOff) return;

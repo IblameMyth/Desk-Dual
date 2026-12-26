@@ -58,11 +58,4 @@
     var m = d.createElement('i'); m.className = 'v9-meteor'; m.setAttribute('aria-hidden', 'true');
     m.style.left = 20 + i * 19 + '%'; m.style.animationDelay = i * 1.7 + 's'; b.appendChild(m);
   }
-  d.addEventListener('pointerdown', function (e) {
-    if (!d.documentElement.classList.contains('fx-ready') || !e.target.closest('button,a') || e.target.closest('.game-card')) return;
-    var r = d.createElement('i'); r.className = 'v9-ripple';
-    r.style.left = e.clientX + 'px'; r.style.top = e.clientY + 'px';
-    (e.target.closest('dialog[open]') || b).appendChild(r);
-    r.animate([{ scale: 1, opacity: .8 }, { scale: 5, opacity: 0 }], 500).onfinish = function () { r.remove(); };
-  });
 })();
