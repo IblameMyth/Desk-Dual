@@ -1,5 +1,5 @@
 /* Human-ish AI for the 10-level pen ladder. */
-import { CONFIG } from './physics.js';
+import { CONFIG, launchScale } from './physics.js';
 import { AI_BY_LEVEL, PEN_BY_ID } from './pens.js';
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -41,7 +41,7 @@ function distanceToEdge(p, dir, area) {
 export function planShot(levelNumber, me, opp, size, playArea = { x: 0, y: 0, w: size.w, h: size.h }, rand = Math.random) {
   const cfg = AI_BY_LEVEL[levelNumber] || AI_BY_LEVEL[1];
   const pen = PEN_BY_ID[cfg.penId] || { strength: 1 };
-  const penMaxSpeed = CONFIG.maxSpeed * (pen.strength || 1);
+  const penMaxSpeed = CONFIG.maxSpeed * launchScale(pen.strength);
   const dx = opp.x - me.x, dy = opp.y - me.y;
   const dist = Math.hypot(dx, dy) || 1;
 
@@ -57,7 +57,7 @@ export function planShot(levelNumber, me, opp, size, playArea = { x: 0, y: 0, w:
   }
   const dir = { x: Math.cos(angle), y: Math.sin(angle) };
 
-  const targetExtra = 28 + rand() * 55;
+  const targetExtra = 30 + levelNumber * 20 + rand() * 50; // higher levels push through harder
   const desired = dist + targetExtra;
   // Convert target launch speed back through the same sub-linear flick curve
   // used by PhysicsWorld.flick(). This keeps AI shot strength consistent with
@@ -67,7 +67,7 @@ export function planShot(levelNumber, me, opp, size, playArea = { x: 0, y: 0, w:
 
   // Avoid suicidal full-power shots when the launch direction points toward an edge.
   const room = distanceToEdge(me, dir, playArea) - 24;
-  const launchSpeed = CONFIG.maxSpeed * power * (pen.strength || 1);
+  const launchSpeed = CONFIG.maxSpeed * power * launchScale(pen.strength);
   const desiredTravel = travelDistance(launchSpeed);
   if (desiredTravel > room && cfg.edgeAwareness > 0.3) {
     const safe = Math.max(dist * 0.9, room * 0.72);

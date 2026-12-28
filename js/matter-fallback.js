@@ -67,19 +67,31 @@
         if(a.bounds.max.x < b.bounds.min.x || b.bounds.max.x < a.bounds.min.x || a.bounds.max.y < b.bounds.min.y || b.bounds.max.y < a.bounds.min.y) continue;
         const hit=collision(a,b); if(!hit) continue;
         pairs.push({bodyA:a,bodyB:b});
-        const ia=a.isStatic?0:1, ib=b.isStatic?0:1, sum=ia+ib;
-        if(sum) {
-          const correction=(hit.depth+0.01)/sum;
-          if(ia){a.position.x-=hit.normal.x*correction;a.position.y-=hit.normal.y*correction;}
-          if(ib){b.position.x+=hit.normal.x*correction;b.position.y+=hit.normal.y*correction;}
-          const rvx=b.velocity.x-a.velocity.x, rvy=b.velocity.y-a.velocity.y;
-          const along=rvx*hit.normal.x+rvy*hit.normal.y;
-          if(along<0){
-            const restitution=Math.min(a.restitution||0,b.restitution||0);
-            const impulse=-(1+restitution)*along/sum;
-            if(ia){a.velocity.x-=impulse*hit.normal.x;a.velocity.y-=impulse*hit.normal.y;}
-            if(ib){b.velocity.x+=impulse*hit.normal.x;b.velocity.y+=impulse*hit.normal.y;}
-          }
+        const mass=(o)=>Math.max(1e-6,o.density*o.width*o.height);
+        const ia=a.isStatic?0:1/mass(a), ib=b.isStatic?0:1/mass(b);
+        const ja=ia*12/(a.width**2+a.height**2), jb=ib*12/(b.width**2+b.height**2);
+        if(!(ia+ib)) continue;
+        // contact point: average of the corners that sit inside the other pen
+        const inside=(p,o)=>axes(o).every((ax,k)=>Math.abs((p.x-o.position.x)*ax.x+(p.y-o.position.y)*ax.y)<=(k?o.height:o.width)/2+0.5);
+        let pts=[...corners(a).filter(p=>inside(p,b)),...corners(b).filter(p=>inside(p,a))];
+        if(!pts.length) pts=[a.position,b.position];
+        const cx=pts.reduce((t,p)=>t+p.x,0)/pts.length, cy=pts.reduce((t,p)=>t+p.y,0)/pts.length;
+        const push=(hit.depth+0.01)/(ia+ib), n=hit.normal;
+        a.position.x-=n.x*push*ia; a.position.y-=n.y*push*ia; b.position.x+=n.x*push*ib; b.position.y+=n.y*push*ib;
+        const rax=cx-a.position.x, ray=cy-a.position.y, rbx=cx-b.position.x, rby=cy-b.position.y;
+        const rel=()=>({x:(b.velocity.x-b.angularVelocity*rby)-(a.velocity.x-a.angularVelocity*ray),
+                        y:(b.velocity.y+b.angularVelocity*rbx)-(a.velocity.y+a.angularVelocity*rax)});
+        const apply=(dir,j)=>{
+          a.velocity.x-=dir.x*j*ia; a.velocity.y-=dir.y*j*ia; b.velocity.x+=dir.x*j*ib; b.velocity.y+=dir.y*j*ib;
+          a.angularVelocity-=(rax*dir.y-ray*dir.x)*j*ja; b.angularVelocity+=(rbx*dir.y-rby*dir.x)*j*jb;
+        };
+        const solve=(dir)=>ia+ib+((rax*dir.y-ray*dir.x)**2)*ja+((rbx*dir.y-rby*dir.x)**2)*jb;
+        const vn=dot(rel(),n);
+        if(vn<0){
+          const j=-(1+Math.min(a.restitution,b.restitution))*vn/solve(n);
+          apply(n,j);
+          const t={x:-n.y,y:n.x};
+          apply(t,Math.max(-0.25*j,Math.min(0.25*j,-dot(rel(),t)/solve(t))));
         }
         bounds(a);bounds(b);
       }

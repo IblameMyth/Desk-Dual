@@ -19,3 +19,12 @@
   tiles.innerHTML = '<div class="wl-tile"><b>12 games</b>straight from the last bench</div><div class="wl-tile"><b>AI or friends</b>pick your rival</div><div class="wl-tile"><b>Saved</b>progress follows your account</div>';
   shell.appendChild(tiles);
 })();
+
+// Opened by double-clicking the file: browsers block the game scripts, so say so.
+if (location.protocol === 'file:') {
+  var warn = document.createElement('div');
+  warn.setAttribute('role', 'alert');
+  warn.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:99999;padding:14px;background:#b3261e;color:#fff;font:700 15px sans-serif;text-align:center';
+  warn.textContent = 'Games cannot run from a double-clicked file. Open the site through your local server or hosted link, as before.';
+  document.body.appendChild(warn);
+}

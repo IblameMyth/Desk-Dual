@@ -15,20 +15,20 @@ export const CONFIG = {
     length: 153,
     width: 19,
     density: 0.0017,
-    restitution: 0.18,
+    restitution: 0.35,
     friction: 0.30,
     frictionStatic: 0.34,
-    frictionAir: 0.020,
+    frictionAir: 0,
   },
   // Moderate, consistent desk drag creates a longer, smooth glide without runaway shots.
   // Damping is expressed per 60 Hz reference frame and scaled by dt so
   // motion stays identical and smooth on 60/90/120 Hz displays.
-  deskFriction: 0.65,
+  deskFriction: 0.22,
   angularDamping: 0.90,
   maxPull: 190,
   minPull: 8,
   // Controlled launch speed; lower launch velocity with calibrated drag keeps impacts readable.
-  maxSpeed: 10,
+  maxSpeed: 15.5,
   spinFactor: 1 / 5200,
   maxSpin: 0.42,
   grabPadding: 18,
@@ -36,12 +36,16 @@ export const CONFIG = {
   restSpin: 0.0003,
   wallThickness: 220,
   solidWalls: false,
+  tipFraction: 0.48, // share of the pen hanging off the desk that makes it fall
   wallRestitution: 0.42,
   // Run the simulation at 120 Hz. Rendering still follows requestAnimationFrame,
   // giving much smoother pen trajectories and more stable collision response.
   step: 1000 / 120,
   maxStepsPerFrame: 12,
 };
+
+// Better pens launch a little faster and weigh more, so momentum rises every level.
+export const launchScale = (strength = 1) => 0.95 + ((strength - 0.9) / 0.9) * 0.14;
 
 export class PhysicsWorld {
   constructor(width, height, playArea = null) {
@@ -97,8 +101,8 @@ export class PhysicsWorld {
     // density adjusted for the size change so total mass follows the tier
     // curve instead of accidentally being multiplied twice by the larger area.
     const tier = Math.max(0.85, Math.min(1.80, Number(strength) || 1));
-    const sizeScale = 0.90 + ((tier - 0.85) / 0.95) * 0.30; // 0.90x -> 1.20x
-    const massScale = Math.pow(tier / 0.90, 0.55);          // gentle tier advantage; starter and Level 1 match
+    const sizeScale = 0.97 + ((tier - 0.85) / 0.95) * 0.11; // nearly the same size
+    const massScale = 1 + (tier - 0.9) * 0.4; // level 1 = 1.00x, level 10 = 1.36x
     const length = baseLength * sizeScale;
     const width = baseWidth * sizeScale;
     const tierDensity = density * massScale / (sizeScale * sizeScale);
@@ -180,14 +184,41 @@ export class PhysicsWorld {
     return Math.abs(lx) <= pen.length / 2 + padding && Math.abs(ly) <= pen.width / 2 + padding;
   }
 
+  // Weight check: the pen's mass is spread evenly over its body, so it tips
+  // off once about half of it hangs past the desk, on an edge or a corner.
   penStatus(id) {
-    const { body } = this.pens.get(id);
+    const { body, length, width } = this.pens.get(id);
     const { min, max } = body.bounds;
     const { x, y, w, h } = this.playArea;
     const { x: cx, y: cy } = body.position;
+    const cos = Math.cos(body.angle);
+    const sin = Math.sin(body.angle);
+    const NL = 50;
+    const NW = 5;
+    let off = 0;
+    let tip = 0; // which end is hanging (-1..1)
+    let roll = 0; // which side is hanging (-1..1)
+    for (let i = 0; i < NL; i++) {
+      const u = ((i + 0.5) / NL) * 2 - 1;
+      for (let j = 0; j < NW; j++) {
+        const v = ((j + 0.5) / NW) * 2 - 1;
+        const lx = (u * length) / 2;
+        const ly = (v * width) / 2;
+        const px = cx + lx * cos - ly * sin;
+        const py = cy + lx * sin + ly * cos;
+        if (px < x || px > x + w || py < y || py > y + h) {
+          off++;
+          tip += u;
+          roll += v;
+        }
+      }
+    }
+    const centreGone = cx < x || cx > x + w || cy < y || cy > y + h;
     return {
       fullyOut: max.x < x || min.x > x + w || max.y < y || min.y > y + h,
-      centerOut: cx < x || cx > x + w || cy < y || cy > y + h,
+      centerOut: centreGone || off / (NL * NW) >= CONFIG.tipFraction,
+      tip: off ? tip / off : 0,
+      roll: off ? roll / off : 0,
     };
   }
 
@@ -226,7 +257,7 @@ export class PhysicsWorld {
     // allowing a committed flick to launch the pen noticeably faster.
     const launchPower = power;
     // Every pen has its own strength. Better pens launch faster from the same flick.
-    const speed = CONFIG.maxSpeed * launchPower * (pen.strength || 1);
+    const speed = CONFIG.maxSpeed * launchPower * launchScale(pen.strength);
     const vx = (pull.x / len) * speed;
     const vy = (pull.y / len) * speed;
     Body.setVelocity(pen.body, { x: vx, y: vy });

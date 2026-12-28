@@ -62,6 +62,8 @@ export function onUser(fn) {
   });
 }
 
+export const services = load;
+
 export async function signInWithGoogle() {
   const m = await load();
   if (!m) throw Object.assign(new Error('Firebase is not configured.'), { code: 'app/not-configured' });
@@ -102,6 +104,7 @@ export async function signOutUser() {
    the previous player's local data is wiped and the new account starts from its own cloud copy only. */
 const OWNER_KEY = 'deskDuelDeviceOwnerV1';
 const PENDING_KEY = 'deskDuelPendingStatsV1';
+const GUEST_KEY = 'deskDuelGuestV1';
 
 function clearUserLocal() {
   let hadData = false;
@@ -119,8 +122,11 @@ export function claimDevice(user) {
   if (!user) return false;
   let owner = null;
   try { owner = localStorage.getItem(OWNER_KEY); } catch (_) {}
+  let guest = false;
+  try { guest = !!localStorage.getItem(GUEST_KEY); localStorage.removeItem(GUEST_KEY); } catch (_) {}
   if (owner === user.uid) return false;
-  const cleared = clearUserLocal();
+  // A guest who signs in keeps what they unlocked; another account's data is still wiped.
+  const cleared = guest && !owner ? false : clearUserLocal();
   try { localStorage.setItem(OWNER_KEY, user.uid); } catch (_) {}
   return cleared;
 }

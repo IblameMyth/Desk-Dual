@@ -7,14 +7,16 @@
  */
 import * as ui from './ui.js';
 import { FlickInput } from './input.js';
-import { DeskRenderer } from './render.js';
+import { createDeskRenderer } from './render3d.js';
 import { settings, vibrate } from './settings.js';
-import { audio } from './audio.js';
+import { audio } from './penaudio.js';
 import { AI_BY_LEVEL, PEN_BY_ID, STARTER, loadProgress, completeLevel } from './pens.js';
 
 const params = new URLSearchParams(location.search);
 const MODE = params.get('mode') === 'friends' ? 'friends' : (params.get('mode') === 'local' ? 'local' : 'ai');
 const LEVEL = Math.max(1, Math.min(10, Number.parseInt(params.get('level') || '1', 10) || 1));
+const ONLINE = params.get('online');
+let net = null;
 const WIN_SCORE = 3; // best of 5
 const FALL_DELAY_MS = 350; // let a falling pen visibly go before the round is called
 const MAX_MOVE_MS = 12000; // safety net so a round can never hang
@@ -52,7 +54,7 @@ async function main() {
   // AI mode uses the same launch speed and physics as Friends mode.
   // Keep matchups fair by matching the AI pen's physical tier to the player's
   // equipped pen; AI level differences come from decision-making, not stronger stats.
-  const renderer = new DeskRenderer(canvas);
+  const renderer = createDeskRenderer(canvas);
   canvas.addEventListener('pen-model-loaded', () => { dirty = true; });
 
   let physics = null;
@@ -79,6 +81,7 @@ async function main() {
   const input = new FlickInput({
     element: canvas,
     toWorld(e) {
+      if (renderer.screenToWorld) return renderer.screenToWorld(e);
       const r = canvas.getBoundingClientRect();
       return {
         x: ((e.clientX - r.left) * physics.size.w) / r.width,
@@ -86,7 +89,7 @@ async function main() {
       };
     },
     pick(pt) {
-      if (phase !== 'aim' || players[turn].ai) return null; // only the player whose turn it is, never the CPU's pen
+      if (phase !== 'aim' || players[turn].ai || (ONLINE && (!net?.ready || turn !== net.me))) return null; // only the player whose turn it is, never the CPU's pen
       const id = players[turn].id;
       return physics.penContains(id, pt, CONFIG.grabPadding) ? id : null;
     },
@@ -98,7 +101,7 @@ async function main() {
       document.body.classList.remove('is-aiming');
       if (phase !== 'aim') return;
       const result = physics.flick(penId, start, { x: start.x - current.x, y: start.y - current.y });
-      if (result) onShot(result);
+      if (result) { onShot(result); net?.send({ t: 'shot', by: net.me, s: { x: start.x, y: start.y }, c: { x: current.x, y: current.y } }); }
       dirty = true;
     },
     onCancel() {
@@ -135,6 +138,7 @@ async function main() {
     let d;
     if (cw < ch && cw <= 820) d = mobileDesk(cw, ch);
     else d = cw < ch ? CONFIG.desk.portrait : CONFIG.desk.landscape;
+    if (ONLINE) d = CONFIG.desk.landscape; // both phones must share one world
 
     // Fill the entire available stage: no centered letterbox / empty side bands.
     // Keep the same 2D procedural classroom renderer and physics-world dimensions;
@@ -153,12 +157,11 @@ async function main() {
       players.forEach((p, i) => {
         const model = i === 0 ? playerPen : opponentPen;
         const baseStrength = model.strength || 1;
-        // In solo matches, give the human pen a clear impact advantage so a
-        // well-aimed player can finish an AI pen in roughly 3–4 solid hits.
-        // Friends matches retain the original equal physics.
-        const matchStrength = MODE === 'ai' ? (i === 0 ? baseStrength * 1.42 : baseStrength * 0.82) : baseStrength;
+        const matchStrength = baseStrength; // same rules for you and the CPU
         physics.addPen(p.id, { ...spawnFor(i, portrait), skin: i === 0 ? 'blue' : 'red', asset: model.asset, modelId: model.id, strength: matchStrength });
       });
+      audio.setPens(playerPen.id, opponentPen.id);
+      if (ONLINE) goOnline();
       physics.onCollision = ({ speed }) => {
         if (speed < 0.5) return;
         stats.collisions++;
@@ -224,6 +227,33 @@ async function main() {
     dirty = true;
   }
 
+  const inbox = [];
+  async function goOnline() {
+    try {
+      const { join } = await import('./net.js');
+      net = await join(ONLINE, params.get('code'), playerPen.id, players[0].name);
+      ui.banner(net.me ? 'CONNECTED' : ONLINE === 'quick' ? 'FINDING A PLAYER…' : `CODE: ${net.id}`);
+      document.getElementById('hint').textContent = `Room ${net.id}. You are player ${net.me + 1}.`;
+      document.getElementById('btn-restart').hidden = true;
+      let seen = 0, ready = false;
+      net.watch((r) => {
+        if (!ready && r.guest) {
+          ready = true; net.ready = true;
+          players.forEach((p, i) => { p.name = r.names[i]; const m = PEN_BY_ID[r.pens[i]] || STARTER, pen = physics.pens.get(p.id); pen.asset = m.asset; pen.modelId = m.id; });
+          audio.setPens(...r.pens);
+          hud.setNames(...r.names); updateHud(); ui.banner('GO!');
+        }
+        inbox.push(...r.moves.slice(seen).filter((m) => m.by !== net.me)); seen = r.moves.length;
+      });
+      setInterval(() => {
+        if (phase !== 'aim' || turn === net.me || inbox[0]?.t !== 'shot') return;
+        const m = inbox.shift();
+        const res = physics.flick(players[turn].id, m.s, { x: m.s.x - m.c.x, y: m.s.y - m.c.y });
+        if (res) onShot(res);
+      }, 200);
+    } catch (e) { hud.showFatal(e.message); }
+  }
+
   function nextRound() {
     round++;
     startRound();
@@ -242,12 +272,19 @@ async function main() {
     fallAt = 0;
     stats.strongest = Math.max(stats.strongest, power);
     audio.chalk();
-    audio.flick(power);
+    audio.flick(power, (turn === 0 ? physics.pens.get('p1') : physics.pens.get('p2')).modelId || (turn === 0 ? playerPen : opponentPen).id);
     vibrate(12);
     dirty = true;
   }
 
   function resolveShot() {
+    if (net && turn !== net.me) {
+      const end = inbox[0];
+      if (end?.t !== 'end') return; // wait for the shooter's result
+      inbox.shift();
+      players.forEach((p, i) => { const b = physics.pens.get(p.id).body, [x, y, a] = end.pos[i].v; window.Matter.Body.setPosition(b, { x, y }); window.Matter.Body.setAngle(b, a); });
+      dirty = true;
+    } else net?.send({ t: 'end', by: net.me, n: Date.now(), pos: players.map((p) => { const b = physics.pens.get(p.id).body; return { v: [b.position.x, b.position.y, b.angle] }; }) });
     const fell = players.map((p) => {
       const s = physics.penStatus(p.id);
       return s.centerOut;
@@ -267,7 +304,7 @@ async function main() {
     aiPlan = null;
     if (winner !== null) {
       scores[winner]++;
-      audio.roundWin();
+      audio.roundWin(); renderer.cheer?.();
       audio.sparkle();
       try { window.FX?.burst(innerWidth / 2, innerHeight / 2, { count: 36 }); } catch (_) {}
       vibrate([30, 40, 30]);
@@ -387,12 +424,13 @@ async function main() {
 
   let last = performance.now();
   function frame(now) {
+    requestAnimationFrame(frame); // queued first, so one error can never freeze the game
     const dt = Math.min(now - last, 50);
     last = now;
     physics.update(dt);
 
     let aim = null;
-    let needDraw = dirty;
+    let needDraw = dirty || renderer.busy;
     const drag = input.state;
 
     if (phase === 'aim') {
@@ -456,7 +494,6 @@ async function main() {
       renderer.draw(physics, aim, { guide: settings.guide, highlight: phase === 'aim' ? players[turn].id : null });
       dirty = false;
     }
-    requestAnimationFrame(frame);
   }
 
   applyLayout();

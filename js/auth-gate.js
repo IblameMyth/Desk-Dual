@@ -24,6 +24,9 @@
     }
   };
 
+  // Guests play straight away; their progress stays in this browser only.
+  try { if (localStorage.getItem('deskDuelGuestV1')) { reveal(); return; } } catch (_) {}
+
   import(cloudUrl).then(function (cloud) {
     if (!cloud.cloudEnabled) { toSignIn(); return; }
     var revealed = false;

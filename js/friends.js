@@ -1,9 +1,9 @@
 /* Local friends mode: exactly 2 players; first player to win 3 rounds wins the match. */
 import * as ui from './ui.js';
 import { FlickInput } from './input.js';
-import { DeskRenderer } from './render.js';
+import { createDeskRenderer } from './render3d.js';
 import { settings, vibrate } from './settings.js';
-import { audio } from './audio.js';
+import { audio } from './penaudio.js';
 import { PENS, STARTER, PEN_BY_ID } from './pens.js';
 
 const WIN_DELAY = 900;
@@ -63,7 +63,7 @@ export async function startFriendsGame() {
   const hud = ui.createHud();
   const stage = document.getElementById('stage');
   const canvas = document.getElementById('desk');
-  const renderer = new DeskRenderer(canvas);
+  const renderer = createDeskRenderer(canvas);
   // Ensure every chosen real pen model is ready before showing the first round.
   // The rest of game initialization remains unchanged while images load.
   await renderer.preloadPens(players.map((p) => (PEN_BY_ID[p.penId] || STARTER).asset));
@@ -91,6 +91,7 @@ export async function startFriendsGame() {
   const input = new FlickInput({
     element: canvas,
     toWorld(e) {
+      if (renderer.screenToWorld) return renderer.screenToWorld(e);
       const r = canvas.getBoundingClientRect();
       return { x: ((e.clientX-r.left)*physics.size.w)/r.width, y: ((e.clientY-r.top)*physics.size.h)/r.height };
     },
@@ -176,7 +177,7 @@ export async function startFriendsGame() {
     if (winner) {
       const winnerIndex=players.indexOf(winner);
       scores[winnerIndex]++;
-      audio.roundWin();
+      audio.roundWin(); renderer.cheer?.();
       audio.sparkle();
       try{window.FX&&window.FX.burst(innerWidth/2,innerHeight/2,{count:36})}catch(_){}
       vibrate([30,40,30]);
@@ -264,7 +265,7 @@ export async function startFriendsGame() {
 
   function frame(now){
     const dt=Math.min(now-last,50);last=now;physics.update(dt);
-    let aim=null,needDraw=dirty,drag=input.state;
+    let aim=null,needDraw=dirty || renderer.busy,drag=input.state;
     if(phase==='aim'){
       const pos=penPos(turn);
       if(drag){aim=makeAim(pos,drag.start,drag.current);hud.setHint('Release to flick!');}

@@ -14,16 +14,16 @@ export const PENS = [
 ];
 
 export const AI_LEVELS = [
-  { level: 1, name: 'Aarav', penId: 'pen1', errorDeg: 22, powerMin: .35, powerMax: .68, edgeAwareness: .10, think: [650, 1100] },
-  { level: 2, name: 'Vihaan', penId: 'pen2', errorDeg: 18, powerMin: .40, powerMax: .72, edgeAwareness: .18, think: [620, 1050] },
-  { level: 3, name: 'Arjun', penId: 'pen3', errorDeg: 15, powerMin: .43, powerMax: .76, edgeAwareness: .25, think: [590, 1000] },
-  { level: 4, name: 'Kabir', penId: 'pen4', errorDeg: 12, powerMin: .46, powerMax: .79, edgeAwareness: .32, think: [560, 950] },
-  { level: 5, name: 'Rohan', penId: 'pen5', errorDeg: 10, powerMin: .48, powerMax: .81, edgeAwareness: .40, think: [540, 900] },
-  { level: 6, name: 'Aditya', penId: 'pen6', errorDeg: 8, powerMin: .50, powerMax: .84, edgeAwareness: .48, think: [520, 860] },
-  { level: 7, name: 'Ishaan', penId: 'pen7', errorDeg: 6.5, powerMin: .52, powerMax: .86, edgeAwareness: .56, think: [500, 820] },
-  { level: 8, name: 'Dev', penId: 'pen8', errorDeg: 5, powerMin: .54, powerMax: .88, edgeAwareness: .64, think: [480, 780] },
-  { level: 9, name: 'Krish', penId: 'pen9', errorDeg: 3.8, powerMin: .56, powerMax: .91, edgeAwareness: .73, think: [460, 750] },
-  { level: 10, name: 'Vedant', penId: 'pen10', errorDeg: 2.8, powerMin: .58, powerMax: .94, edgeAwareness: .82, think: [440, 720] },
+  { level: 1, name: 'Aarav', penId: 'pen1', errorDeg: 20, powerMin: 0.35, powerMax: 0.62, edgeAwareness: 0.05, think: [650, 1100] },
+  { level: 2, name: 'Vihaan', penId: 'pen2', errorDeg: 17, powerMin: 0.37, powerMax: 0.65, edgeAwareness: 0.12, think: [620, 1050] },
+  { level: 3, name: 'Arjun', penId: 'pen3', errorDeg: 14.5, powerMin: 0.39, powerMax: 0.69, edgeAwareness: 0.19, think: [590, 1000] },
+  { level: 4, name: 'Kabir', penId: 'pen4', errorDeg: 12.5, powerMin: 0.41, powerMax: 0.72, edgeAwareness: 0.26, think: [560, 950] },
+  { level: 5, name: 'Rohan', penId: 'pen5', errorDeg: 11, powerMin: 0.43, powerMax: 0.75, edgeAwareness: 0.33, think: [540, 900] },
+  { level: 6, name: 'Aditya', penId: 'pen6', errorDeg: 9.5, powerMin: 0.45, powerMax: 0.79, edgeAwareness: 0.40, think: [520, 860] },
+  { level: 7, name: 'Ishaan', penId: 'pen7', errorDeg: 8, powerMin: 0.47, powerMax: 0.82, edgeAwareness: 0.47, think: [500, 820] },
+  { level: 8, name: 'Dev', penId: 'pen8', errorDeg: 7, powerMin: 0.49, powerMax: 0.85, edgeAwareness: 0.54, think: [480, 780] },
+  { level: 9, name: 'Krish', penId: 'pen9', errorDeg: 6, powerMin: 0.51, powerMax: 0.88, edgeAwareness: 0.61, think: [460, 750] },
+  { level: 10, name: 'Vedant', penId: 'pen10', errorDeg: 5, powerMin: 0.53, powerMax: 0.92, edgeAwareness: 0.68, think: [440, 720] },
 ];
 
 export const STARTER = { id: 'starter', name: 'Starter Pencil', asset: './assets/user-pencil.png', value: 0, strength: 0.90 };
