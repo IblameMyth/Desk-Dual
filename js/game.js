@@ -240,32 +240,69 @@ async function main() {
   const GRACE_MS = 5000; // network delay allowance before claiming the opponent's timeout
   let clockKey = '', clockStart = 0;
 
-  function forfeit(loser, send) {
-    if (phase === 'matchEnd') return;
-    if (send) net.send({ t: 'timeout', by: net.me, loser, n: Date.now() })?.catch(() => {});
+  let claiming = false;
+  let over = false; // the online result is fixed: leaving no longer matters
+
+  /* Ask the room to record a winner. Both phones then show whatever was stored. */
+  async function claim(winner, reason) {
+    if (claiming || over) return;
+    claiming = true;
+    try {
+      const result = await net.finish(winner, reason);
+      if (result) applyResult(result);
+    } catch (_) { /* offline: tried again on the next tick */ }
+    claiming = false;
+  }
+
+  function applyResult({ winner, reason }) {
+    if (over) return;
+    over = true;
+    net.settle(); // saves my win or loss
+    if (reason === 'score') return; // the normal match screen is shown by the game itself
     clearTimeout(endTimer);
     phase = 'matchEnd';
     input.cancel();
     document.body.classList.remove('is-aiming');
-    const winner = 1 - loser;
-    audio.matchWin();
-    ui.confetti();
-    hud.setTurn('TIME UP', winner === 0 ? 'p1' : 'p2');
+    const loser = 1 - winner;
+    const iWon = winner === net.me;
+    if (iWon) { audio.matchWin(); ui.confetti(); }
+    const kicker = reason === 'timeout' ? 'TIME UP' : 'MATCH LEFT';
+    hud.setTurn(kicker, winner === 0 ? 'p1' : 'p2');
     ui.showOverlay({
-      kicker: 'TIME UP',
+      kicker,
       title: `🏆 ${players[winner].name} WINS`,
-      scoreLabel: `${players[loser].name} did not play in 60 seconds`,
+      scoreLabel: reason === 'timeout' ? `${players[loser].name} did not play in 60 seconds` : `${players[loser].name} left the match`,
       score: `${scores[0]} - ${scores[1]}`,
       side: winner === 0 ? 'p1' : 'p2',
       buttons: [{ label: 'MAIN MENU', primary: true, onClick: () => (location.href = 'penfight.html') }],
     });
   }
 
+  // ---------- leaving an online match ----------
+  const live = () => !!net?.ready && !over;
+  let leaving = false;
+  if (ONLINE) {
+    // menu links: warn first, then save the result before the page changes
+    document.addEventListener('click', async (e) => {
+      const link = e.target.closest?.('a[href]');
+      if (!link || !live() || leaving) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (!window.confirm(`Leave the match? ${players[1 - net.me].name} will win.`)) return;
+      leaving = true;
+      await Promise.race([net.leave(), new Promise((done) => setTimeout(done, 2500))]);
+      location.href = link.href;
+    }, true);
+    // back button, refresh, closing the tab
+    window.addEventListener('beforeunload', (e) => { if (live() && !leaving) { e.preventDefault(); e.returnValue = ''; } });
+    window.addEventListener('pagehide', () => { if (net && !over && !leaving) net.leave(); });
+    window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  }
+
   /* Returns true when the match has been decided by the clock. */
   function tickClock() {
     if (!net?.ready || phase === 'matchEnd') return phase === 'matchEnd';
-    const claim = inbox.find((m) => m.t === 'timeout');
-    if (claim) { forfeit(claim.loser, false); return true; }
+    if (net.opponentGone()) claim(net.me, 'quit');
     const mine = turn === net.me;
     // Time my own turn, or the opponent's turn (including a result that never arrives).
     if (!(phase === 'aim' || (phase === 'move' && !mine))) return false;
@@ -275,21 +312,30 @@ async function main() {
     if (phase === 'aim') hud.setTurn(`${turnLabel()} · ${Math.max(0, Math.ceil((TURN_MS - used) / 1000))}s`, turn === 0 ? 'p1' : 'p2');
     if (inbox.length && !mine) return false; // their move has arrived
     if (used < TURN_MS + (mine ? 0 : GRACE_MS) || (!mine && !navigator.onLine)) return false;
-    forfeit(turn, true);
+    claim(1 - turn, 'timeout');
     return true;
   }
   async function goOnline() {
     try {
       const { join } = await import('./net.js');
       net = await join(ONLINE, params.get('code'), playerPen.id, players[0].name);
+      const social = await import('./social.js');
+      if (ONLINE === 'create') {
+        social.showRoomCode(net.id);
+        if (params.get('invite')) social.invite(params.get('invite'), net.id).catch(() => ui.banner('INVITE FAILED, SHARE THE CODE'));
+      }
       ui.banner(net.me ? 'CONNECTED' : ONLINE === 'quick' ? 'FINDING A PLAYER…' : `CODE: ${net.id}`);
       document.getElementById('hint').textContent = `Room ${net.id}. You are player ${net.me + 1}.`;
       document.getElementById('btn-restart').hidden = true;
       let ready = false;
       const seen = new Set(); // by message id, not list position, so none is skipped
       net.watch((r) => {
+        if (!r) return;
+        net.hear(r);
         if (!ready && r.guest) {
           ready = true; net.ready = true;
+          net.start();
+          social.hideRoomCode();
           players.forEach((p, i) => { p.name = r.names[i]; const m = PEN_BY_ID[r.pens[i]] || STARTER, pen = physics.pens.get(p.id); pen.asset = m.asset; pen.modelId = m.id; pen.strength = m.strength; });
           dirty = true;
           audio.setPens(...r.pens);
@@ -299,6 +345,7 @@ async function main() {
           const key = `${m.by}:${m.t}:${m.n}`;
           if (m.by !== net.me && !seen.has(key)) { seen.add(key); inbox.push(m); }
         }
+        if (ready && r.result) applyResult(r.result);
       });
       setInterval(() => {
         if (tickClock()) return;
@@ -369,6 +416,7 @@ async function main() {
     }
     hud.setScores(scores[0], scores[1]);
     const matchOver = winner !== null && scores[winner] >= WIN_SCORE;
+    if (ONLINE && matchOver) claim(winner, 'score'); // save now, even if someone leaves right away
     endTimer = setTimeout(() => (matchOver ? showMatch(winner) : showRound(winner)), 800);
   }
 

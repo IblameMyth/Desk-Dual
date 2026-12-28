@@ -91,7 +91,7 @@ export async function finishRedirect() {
 export async function signOutUser() {
   const m = await load();
   if (!m) return;
-  try { await flushPending(); await syncNow(); } catch (_) {}   // save this player's unsynced progress first
+  try { await settleOnline(); await flushPending(); await syncNow(); } catch (_) {}   // save this player's unsynced progress first
   await m.signOut(m.auth);
   clearUserLocal();                                             // the next player starts clean
   try { localStorage.removeItem(OWNER_KEY); } catch (_) {}
@@ -108,7 +108,7 @@ const GUEST_KEY = 'deskDuelGuestV1';
 
 function clearUserLocal() {
   let hadData = false;
-  for (const key of [...Object.values(KEYS), PENDING_KEY]) {
+  for (const key of [...Object.values(KEYS), PENDING_KEY, 'deskDuelOpenMatchV1']) {
     try {
       if (localStorage.getItem(key) != null) hadData = true;
       localStorage.removeItem(key);
@@ -255,6 +255,57 @@ export async function getGameStats() {
   const out = {};
   snap.forEach((d) => { out[d.id] = d.data(); });
   return out;
+}
+
+/* ---------- online Pen Fight results ----------
+   rooms/{id}.result is written once, so both phones always agree on the winner.
+   Each player saves only their own win/loss. The "open match" note below survives a closed tab,
+   so a player who quit still gets the loss the next time they open the app. */
+const MATCH_KEY = 'deskDuelOpenMatchV1';
+export const AWAY_MS = 30000; // no heartbeat for this long = the player has left
+
+export const readMatch = () => { try { return JSON.parse(localStorage.getItem(MATCH_KEY) || 'null'); } catch (_) { return null; } };
+export const writeMatch = (match) => {
+  try {
+    if (match) localStorage.setItem(MATCH_KEY, JSON.stringify(match));
+    else localStorage.removeItem(MATCH_KEY);
+  } catch (_) {}
+};
+
+/* Decide the winner (0 = host, 1 = guest). The first decision wins; returns the stored result. */
+export async function finishMatch(room, winner, reason) {
+  const m = await load();
+  const ref = m.doc(m.db, 'rooms', room);
+  return m.runTransaction(m.db, async (tx) => {
+    const data = (await tx.get(ref)).data();
+    if (!data) return null;
+    if (data.result) return data.result;
+    const result = { winner, reason };
+    tx.update(ref, { result, open: false });
+    return result;
+  });
+}
+
+let settling = null;
+/* Save this player's win/loss for the open match, if it has been decided or they walked out of it. */
+export function settleOnline() {
+  if (!settling) settling = settle().catch(() => false).finally(() => { settling = null; });
+  return settling;
+}
+async function settle() {
+  const match = readMatch();
+  if (!match) return false;
+  const m = await load();
+  if (!m || m.auth.currentUser?.uid !== match.uid) return false;
+  const data = (await m.getDoc(m.doc(m.db, 'rooms', match.room))).data();
+  let result = data?.result;
+  if (data && !result) {
+    if (!match.left && Date.now() - match.beat < AWAY_MS) return false; // still being played
+    result = await finishMatch(match.room, 1 - match.me, 'quit');
+  }
+  if (result) await recordGame('penfight', { inc: { [result.winner === match.me ? 'wins' : 'losses']: 1 } });
+  writeMatch(null);
+  return !!result;
 }
 
 export function friendlyError(error) {

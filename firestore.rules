@@ -81,6 +81,10 @@ service cloud.firestore {
         && stamped();
       allow delete: if false;
 
+      match /friends/{friendId} {
+        allow read, write: if isOwner(uid);
+      }
+
       // users/{uid}/games/{game}: one small stats document per game
       match /games/{game} {
         allow read: if isOwner(uid);
@@ -88,6 +92,17 @@ service cloud.firestore {
         allow update: if isOwner(uid) && shape(game) && growth(game) && stamped();
         allow delete: if false;
       }
+    }
+
+    match /friendCodes/{code} {
+      allow get: if signedIn();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow update: if isOwner(resource.data.uid) && request.resource.data.uid == request.auth.uid;
+    }
+
+    match /invites/{toUid}/from/{fromUid} {
+      allow read, delete: if isOwner(toUid);
+      allow create, update: if isOwner(fromUid) && request.resource.data.from == fromUid;
     }
 
     match /rooms/{id} {

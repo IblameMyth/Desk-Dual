@@ -1,6 +1,6 @@
 /* My Stats: shows ONLY the signed-in player's own numbers (users/{uid}/games/*).
    A new account has no documents yet, so everything shows 0. */
-import { onUser, getGameStats } from './cloud.js';
+import { onUser, getGameStats, settleOnline } from './cloud.js';
 
 const n = (v) => Number(v) || 0;
 const pct = (a, b) => (n(b) ? Math.round((n(a) / n(b)) * 100) : 0) + '%';
@@ -67,7 +67,7 @@ onUser(async (user) => {
   shownFor = user.uid;
   owner.textContent = `Report card of ${user.displayName || 'Player'} — only you can see this.`;
   let stats = {};
-  try { stats = await getGameStats(); } catch (_) { owner.textContent += ' (Could not load saved stats right now.)'; }
+  try { await settleOnline(); stats = await getGameStats(); } catch (_) { owner.textContent += ' (Could not load saved stats right now.)'; }
   grid.replaceChildren(...GAMES.map(([id, title, rows]) => {
     const el = card(title, rows(stats[id] || {}));
     el.dataset.played = stats[id] ? '1' : '';
