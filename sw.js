@@ -10,6 +10,7 @@ const CORE_ASSETS = [
   "/js/main.js",
   "/app.css",
   "/js/v5.js",
+  "/js/online-setup.js",
   "/js/v12.js",
   "/js/v11.js",
   "/js/v10.js",

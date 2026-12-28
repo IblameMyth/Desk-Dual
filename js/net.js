@@ -17,9 +17,9 @@ export async function join(mode, code, pen, name) {
   else {
     id = '';
     if (mode === 'quick') {
-      const q = f.query(f.collection(f.db, 'rooms'), f.where('open', '==', true), f.limit(10));
+      const q = f.query(f.collection(f.db, 'rooms'), f.where('at', '>', Date.now() - 120000), f.limit(20));
       for (const d of (await f.getDocs(q)).docs) {
-        if (Date.now() - d.data().at < 120000 && await take(d.id)) { id = d.id; break; }
+        if (d.data().open && await take(d.id)) { id = d.id; break; }
       }
     }
     if (!id) {

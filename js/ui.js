@@ -92,6 +92,8 @@ export function createHud() {
     },
     setTurn(label, side) {
       setText('turn', label);
+      const board = document.getElementById('board-turn'); // same turn on the blackboard
+      if (board && board.textContent !== label) board.textContent = label;
       if (cache.side !== side) {
         cache.side = side;
         els.turn.dataset.side = side;

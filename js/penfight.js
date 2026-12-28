@@ -5,7 +5,7 @@ const bodyClass = { menu: 'menu-page', levels: 'levels-page', friends: 'friends-
 document.body.className = bodyClass;
 document.querySelectorAll('[data-view]').forEach((section) => { section.hidden = section.dataset.view !== view; });
 
-if (view === 'menu') import('./main.js');
+if (view === 'menu') { import('./main.js'); import('./online-setup.js'); }
 if (view === 'levels') import('./levels.js');
 if (view === 'friends') import('./friends-setup.js');
 // The level-select and friends-setup screens had no click feedback: add soft sounds there (never blocks the page).

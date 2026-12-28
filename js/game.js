@@ -28,7 +28,7 @@ const canvas = document.getElementById('desk');
 
 const savedPlayerName = (() => { try { return (localStorage.getItem('deskduel.playerName') || '').trim(); } catch (_) { return ''; } })();
 const players = [
-  { id: 'p1', name: savedPlayerName || 'YOU', ai: false },
+  { id: 'p1', name: savedPlayerName || 'YOU', ai: false }, // online: replaced by the room's names once both join
   { id: 'p2', name: MODE === 'ai' ? AI_BY_LEVEL[LEVEL].name : 'PLAYER 2', ai: MODE === 'ai' },
 ];
 
@@ -72,7 +72,9 @@ async function main() {
 
   const progress = loadProgress();
   if (MODE === 'ai' && LEVEL > progress.unlockedLevel) { location.replace('penfight.html?view=levels'); return; }
-  const playerPen = progress.equipped === 'starter' ? STARTER : PEN_BY_ID[progress.equipped] || STARTER;
+  let onlinePen = null; // online players may pick any of the 10 pens
+  if (ONLINE) try { onlinePen = PEN_BY_ID[localStorage.getItem('deskduel.onlinePen')]; } catch (_) {}
+  const playerPen = onlinePen || PEN_BY_ID[progress.equipped] || STARTER;
   const opponentPen = MODE === 'ai' ? PEN_BY_ID[AI_BY_LEVEL[LEVEL].penId] : STARTER;
   document.title = `Desk Duel - ${MODE === 'ai' ? `Level ${LEVEL} vs ${AI_BY_LEVEL[LEVEL].name}` : 'Local 2 player'}`;
   hud.setNames(players[0].name, players[1].name);
@@ -99,9 +101,9 @@ async function main() {
     },
     onRelease({ penId, start, current }) {
       document.body.classList.remove('is-aiming');
-      if (phase !== 'aim') return;
+      if (phase !== 'aim' || (ONLINE && tickClock())) return;
       const result = physics.flick(penId, start, { x: start.x - current.x, y: start.y - current.y });
-      if (result) { onShot(result); net?.send({ t: 'shot', by: net.me, s: { x: start.x, y: start.y }, c: { x: current.x, y: current.y } }); }
+      if (result) { onShot(result); net?.send({ t: 'shot', n: Date.now(), by: net.me, s: { x: start.x, y: start.y }, c: { x: current.x, y: current.y } }); }
       dirty = true;
     },
     onCancel() {
@@ -204,10 +206,15 @@ async function main() {
     aiPlan = { ...planShot(LEVEL, penPos(turn), penPos(1 - turn), physics.size, physics.playArea), t0: performance.now() + extraDelayMs };
   }
 
+  function turnLabel() {
+    if (!ONLINE || !net?.ready) return `${players[turn].name} TURN`;
+    return turn === net.me ? 'YOUR TURN' : `${players[turn].name}'S TURN`;
+  }
+
   function updateHud() {
     hud.setScores(scores[0], scores[1]);
     hud.setRound(round);
-    hud.setTurn(`${players[turn].name} TURN`, turn === 0 ? 'p1' : 'p2');
+    hud.setTurn(turnLabel(), turn === 0 ? 'p1' : 'p2');
   }
 
   function startRound() {
@@ -228,6 +235,49 @@ async function main() {
   }
 
   const inbox = [];
+  // Online turn limit: each turn must be played within 60 seconds.
+  const TURN_MS = 60000;
+  const GRACE_MS = 5000; // network delay allowance before claiming the opponent's timeout
+  let clockKey = '', clockStart = 0;
+
+  function forfeit(loser, send) {
+    if (phase === 'matchEnd') return;
+    if (send) net.send({ t: 'timeout', by: net.me, loser, n: Date.now() })?.catch(() => {});
+    clearTimeout(endTimer);
+    phase = 'matchEnd';
+    input.cancel();
+    document.body.classList.remove('is-aiming');
+    const winner = 1 - loser;
+    audio.matchWin();
+    ui.confetti();
+    hud.setTurn('TIME UP', winner === 0 ? 'p1' : 'p2');
+    ui.showOverlay({
+      kicker: 'TIME UP',
+      title: `🏆 ${players[winner].name} WINS`,
+      scoreLabel: `${players[loser].name} did not play in 60 seconds`,
+      score: `${scores[0]} - ${scores[1]}`,
+      side: winner === 0 ? 'p1' : 'p2',
+      buttons: [{ label: 'MAIN MENU', primary: true, onClick: () => (location.href = 'penfight.html') }],
+    });
+  }
+
+  /* Returns true when the match has been decided by the clock. */
+  function tickClock() {
+    if (!net?.ready || phase === 'matchEnd') return phase === 'matchEnd';
+    const claim = inbox.find((m) => m.t === 'timeout');
+    if (claim) { forfeit(claim.loser, false); return true; }
+    const mine = turn === net.me;
+    // Time my own turn, or the opponent's turn (including a result that never arrives).
+    if (!(phase === 'aim' || (phase === 'move' && !mine))) return false;
+    const key = `${stats.rounds}:${turn}:${phase}`;
+    if (key !== clockKey) { clockKey = key; clockStart = Date.now(); }
+    const used = Date.now() - clockStart;
+    if (phase === 'aim') hud.setTurn(`${turnLabel()} · ${Math.max(0, Math.ceil((TURN_MS - used) / 1000))}s`, turn === 0 ? 'p1' : 'p2');
+    if (inbox.length && !mine) return false; // their move has arrived
+    if (used < TURN_MS + (mine ? 0 : GRACE_MS) || (!mine && !navigator.onLine)) return false;
+    forfeit(turn, true);
+    return true;
+  }
   async function goOnline() {
     try {
       const { join } = await import('./net.js');
@@ -235,21 +285,28 @@ async function main() {
       ui.banner(net.me ? 'CONNECTED' : ONLINE === 'quick' ? 'FINDING A PLAYER…' : `CODE: ${net.id}`);
       document.getElementById('hint').textContent = `Room ${net.id}. You are player ${net.me + 1}.`;
       document.getElementById('btn-restart').hidden = true;
-      let seen = 0, ready = false;
+      let ready = false;
+      const seen = new Set(); // by message id, not list position, so none is skipped
       net.watch((r) => {
         if (!ready && r.guest) {
           ready = true; net.ready = true;
-          players.forEach((p, i) => { p.name = r.names[i]; const m = PEN_BY_ID[r.pens[i]] || STARTER, pen = physics.pens.get(p.id); pen.asset = m.asset; pen.modelId = m.id; });
+          players.forEach((p, i) => { p.name = r.names[i]; const m = PEN_BY_ID[r.pens[i]] || STARTER, pen = physics.pens.get(p.id); pen.asset = m.asset; pen.modelId = m.id; pen.strength = m.strength; });
+          dirty = true;
           audio.setPens(...r.pens);
           hud.setNames(...r.names); updateHud(); ui.banner('GO!');
         }
-        inbox.push(...r.moves.slice(seen).filter((m) => m.by !== net.me)); seen = r.moves.length;
+        for (const m of r.moves) {
+          const key = `${m.by}:${m.t}:${m.n}`;
+          if (m.by !== net.me && !seen.has(key)) { seen.add(key); inbox.push(m); }
+        }
       });
       setInterval(() => {
-        if (phase !== 'aim' || turn === net.me || inbox[0]?.t !== 'shot') return;
-        const m = inbox.shift();
-        const res = physics.flick(players[turn].id, m.s, { x: m.s.x - m.c.x, y: m.s.y - m.c.y });
-        if (res) onShot(res);
+        if (tickClock()) return;
+        if (phase !== 'aim' || turn === net.me || !inbox.length) return;
+        // If only the result arrived, leave it for resolveShot to apply.
+        const m = inbox[0].t === 'shot' ? inbox.shift() : null;
+        const res = m && physics.flick(players[turn].id, m.s, { x: m.s.x - m.c.x, y: m.s.y - m.c.y });
+        onShot(res || { power: 0 }); // always move on, then copy the shooter's final positions
       }, 200);
     } catch (e) { hud.showFatal(e.message); }
   }
@@ -282,6 +339,7 @@ async function main() {
       const end = inbox[0];
       if (end?.t !== 'end') return; // wait for the shooter's result
       inbox.shift();
+      physics.freeze();
       players.forEach((p, i) => { const b = physics.pens.get(p.id).body, [x, y, a] = end.pos[i].v; window.Matter.Body.setPosition(b, { x, y }); window.Matter.Body.setAngle(b, a); });
       dirty = true;
     } else net?.send({ t: 'end', by: net.me, n: Date.now(), pos: players.map((p) => { const b = physics.pens.get(p.id).body; return { v: [b.position.x, b.position.y, b.angle] }; }) });
@@ -316,6 +374,17 @@ async function main() {
 
   function showRound(winner) {
     const score = `${scores[0]} - ${scores[1]}`;
+    if (ONLINE) {
+      ui.showOverlay({
+        kicker: winner === null ? 'DRAW' : 'ROUND WINNER',
+        title: winner === null ? 'BOTH PENS FELL' : `${players[winner].name} WINS!`,
+        score,
+        side: winner === 1 ? 'p2' : 'p1',
+        buttons: [],
+      });
+      endTimer = setTimeout(winner === null ? startRound : nextRound, 3000);
+      return;
+    }
     if (winner === null) {
       ui.showOverlay({
         kicker: 'DRAW',
@@ -360,6 +429,7 @@ async function main() {
     }
     buttons.push({ label: 'PEN COLLECTION', onClick: () => (location.href = 'penfight.html?view=levels') });
     buttons.push({ label: 'MAIN MENU', onClick: () => (location.href = 'penfight.html') });
+    if (ONLINE) buttons.splice(0, buttons.length, { label: 'MAIN MENU', primary: true, onClick: () => (location.href = 'penfight.html') });
     ui.showOverlay({
       kicker: playerWon ? 'PEN CAPTURED' : 'MATCH COMPLETE',
       title: playerWon ? `🏆 ${players[winner].name} WINS` : `💥 ${players[winner].name} WINS`,
