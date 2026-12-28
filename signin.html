@@ -26,10 +26,29 @@
       <h2 id="signin-title">🔔 Mark your attendance</h2>
       <p>No password needed. Sign in once and stay signed in until you sign out.</p>
       <button class="enter-btn" type="button" id="google-signin">Sign in with Google</button>
+      <button class="enter-btn" type="button" id="guest-signin">Play as guest</button>
+      <p><small>Guest progress is saved only in this browser.</small></p>
       <p id="signin-status" role="status" aria-live="polite"></p>
     </section>
     <a class="back-welcome" href="welcome.html">← Back to welcome</a>
   </main>
+  <script>
+    // Plain inline script: guest mode must work even if Firebase or a module fails to load.
+    document.getElementById('guest-signin').addEventListener('click', function () {
+      try {
+        if (localStorage.getItem('deskDuelDeviceOwnerV1')) {
+          // don't let a guest inherit a signed-in player's data
+          ['deskduel.settings.v1', 'deskduel.playerName', 'deskDuelProgressV1', 'deskDuelFriendsSetupV1',
+           'deskduel.rrc.roleHistory', 'deskDuelPendingStatsV1', 'deskDuelDeviceOwnerV1'].forEach(function (k) { localStorage.removeItem(k); });
+        }
+        localStorage.setItem('deskDuelGuestV1', '1');
+        var next = new URLSearchParams(location.search).get('next') || '';
+        location.href = /^[a-z0-9-]+\.html$/i.test(next) && next !== 'signin.html' ? next : 'index.html';
+      } catch (_) {
+        document.getElementById('signin-status').textContent = 'This browser is blocking storage, so guest mode cannot start.';
+      }
+    });
+  </script>
   <script type="module" src="js/signin.js"></script>
 <script src="js/v5.js"></script>
 <script src="js/v9.js"></script>

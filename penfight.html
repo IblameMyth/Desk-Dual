@@ -21,6 +21,8 @@
 <link rel="stylesheet" href="trendy.css">
 <link rel="stylesheet" href="app.css">
 <link rel="stylesheet" href="welcome.css">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="realism.css">
 </head>
 <body class="menu-page">
   <section class="app-view" data-view="menu">
@@ -36,12 +38,14 @@
       <nav class="menu-buttons" aria-label="Main menu">
         <a class="btn btn-primary" href="penfight.html?view=levels">PLAY VS AI</a>
         <a class="btn" href="penfight.html?view=friends">PLAY WITH FRIENDS</a>
+        <button class="btn" type="button" onclick="document.getElementById('online-dialog').showModal()">PLAY ONLINE</button>
         <button class="btn btn-small" type="button" id="btn-how">HOW TO PLAY</button>
       </nav>
     </main>
     <dialog id="name-dialog" aria-labelledby="name-title"><h2 id="name-title">What's your name?</h2><p class="name-dialog-note">This name will be written on the classroom scoreboard.</p><form id="name-form" method="dialog"><input id="player-name-input" name="playerName" maxlength="16" autocomplete="nickname" placeholder="Enter your name" required><button class="btn btn-primary" value="continue">START GAME</button></form></dialog>
     <dialog id="ai-dialog" aria-labelledby="ai-title"><h2 id="ai-title">AI Levels</h2><div class="diff-list"><a class="btn" href="penfight.html?mode=ai&amp;level=1">EASY <span class="diff-note">wild aim, random power</span></a><a class="btn" href="penfight.html?mode=ai&amp;level=5">MEDIUM <span class="diff-note">decent aim, sensible power</span></a><a class="btn" href="penfight.html?mode=ai&amp;level=10">HARD <span class="diff-note">sharp aim, smart power</span></a></div><button class="btn btn-small" type="button" data-close>CANCEL</button></dialog>
     <dialog id="settings-dialog" aria-labelledby="settings-title"><h2 id="settings-title">Settings</h2><div class="setting"><span class="setting-label" id="lbl-sound">Sound</span><div class="seg" role="group" aria-labelledby="lbl-sound" data-setting="sound"><button type="button" data-value="true">ON</button><button type="button" data-value="false">OFF</button></div></div><div class="setting"><span class="setting-label" id="lbl-vib">Vibration</span><div class="seg" role="group" aria-labelledby="lbl-vib" data-setting="vibration"><button type="button" data-value="true">ON</button><button type="button" data-value="false">OFF</button></div></div><button class="btn btn-primary btn-small settings-done" type="button" data-close>DONE</button></dialog>
+    <dialog id="online-dialog" aria-labelledby="online-title"><h2 id="online-title">Play online</h2><div class="diff-list"><a class="btn btn-primary" href="penfight.html?mode=local&amp;online=quick">PLAY WITH RANDOM</a><a class="btn" href="penfight.html?mode=local&amp;online=create">CREATE FRIEND ROOM</a></div><form action="penfight.html" class="diff-list" style="margin:14px 0"><input type="hidden" name="mode" value="local"><input type="hidden" name="online" value="join"><input name="code" aria-label="Friend's room code" placeholder="Friend's room code" maxlength="5" required autocomplete="off" style="font:inherit;text-align:center;text-transform:uppercase;padding:10px;min-width:0"><button class="btn">JOIN FRIEND</button></form><button class="btn btn-small" type="button" onclick="this.closest('dialog').close()">CANCEL</button></dialog>
     <dialog id="how-dialog" aria-labelledby="how-title"><h2 id="how-title">How to play</h2><div class="demo" aria-hidden="true"><span class="demo-aim"></span><span class="demo-pen"></span></div><ol><li>Take turns. Touch only your own pen.</li><li>Drag backwards to set the flick direction and power.</li><li>Release once to flick. No second push.</li><li>Wait until both pens stop before the next turn.</li><li>Knock the opponent's entire pen off the desk while keeping yours on it.</li><li>First to 3 round wins takes the match.</li></ol><button class="btn btn-primary btn-small" type="button" data-close>GOT IT</button></dialog>
   </section>
 
